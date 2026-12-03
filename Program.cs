@@ -1,18 +1,36 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using SuperShoes.Data;
 using SuperShoes.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Render (и другие PaaS) передают порт через переменную PORT.
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(port))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(
-        builder.Configuration.GetConnectionString("Default"),
+        ResolveConnectionString(builder.Configuration),
         npgsql =>
         {
             npgsql.CommandTimeout(30);
         }));
+
+// Render завершает TLS на своём прокси и передаёт исходную схему в X-Forwarded-Proto.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 builder.Services.AddControllersWithViews(options =>
 {
@@ -53,6 +71,8 @@ builder.Services.AddScoped<DataSeeder>();
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -64,13 +84,20 @@ else
 }
 
 app.UseStatusCodePagesWithReExecute("/Home/Status", "?code={0}");
-app.UseHttpsRedirection();
+
+// В контейнере HTTPS терминируется на прокси Render, локальный редирект не нужен.
+if (Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER") != "true")
+{
+    app.UseHttpsRedirection();
+}
+
 app.UseRouting();
 app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+app.MapGet("/healthz", () => Results.Text("ok", "text/plain"));
 app.MapControllerRoute(
         name: "default",
         pattern: "{controller=Home}/{action=Index}/{id?}")
@@ -79,14 +106,77 @@ app.MapControllerRoute(
 using (var scope = app.Services.CreateScope())
 {
     var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
-    try
+    var seeder = scope.ServiceProvider.GetRequiredService<DataSeeder>();
+    const int maxAttempts = 12;
+
+    for (var attempt = 1; attempt <= maxAttempts; attempt++)
     {
-        await scope.ServiceProvider.GetRequiredService<DataSeeder>().SeedAsync();
-    }
-    catch (Exception ex)
-    {
-        logger.LogError(ex, "Не удалось выполнить импорт данных при запуске приложения");
+        try
+        {
+            await seeder.SeedAsync();
+            break;
+        }
+        catch (Exception ex) when (attempt < maxAttempts)
+        {
+            logger.LogWarning(
+                ex,
+                "База данных недоступна (попытка {Attempt}/{MaxAttempts}). Повтор через 5 секунд...",
+                attempt,
+                maxAttempts);
+            await Task.Delay(TimeSpan.FromSeconds(5));
+        }
+        catch (Exception ex)
+        {
+            logger.LogCritical(ex, "Не удалось подготовить базу данных после {MaxAttempts} попыток", maxAttempts);
+            throw;
+        }
     }
 }
 
 app.Run();
+
+static string ResolveConnectionString(IConfiguration configuration)
+{
+    var databaseUrl = Environment.GetEnvironmentVariable("DATABASE_URL");
+    if (!string.IsNullOrWhiteSpace(databaseUrl))
+    {
+        return NormalizeConnectionString(databaseUrl);
+    }
+
+    var configured = configuration.GetConnectionString("Default");
+    if (!string.IsNullOrWhiteSpace(configured))
+    {
+        return NormalizeConnectionString(configured);
+    }
+
+    throw new InvalidOperationException(
+        "Не задана строка подключения: укажите ConnectionStrings__Default или DATABASE_URL.");
+}
+
+static string NormalizeConnectionString(string value)
+{
+    // Render отдаёт DATABASE_URL в формате postgres://user:password@host:port/database.
+    if (!value.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase)
+        && !value.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase))
+    {
+        return value;
+    }
+
+    var uri = new Uri(value);
+    var userInfo = uri.UserInfo;
+    var separator = userInfo.IndexOf(':');
+    var username = separator >= 0 ? userInfo[..separator] : userInfo;
+    var password = separator >= 0 ? userInfo[(separator + 1)..] : string.Empty;
+
+    var builder = new NpgsqlConnectionStringBuilder
+    {
+        Host = uri.Host,
+        Port = uri.IsDefaultPort ? 5432 : uri.Port,
+        Database = Uri.UnescapeDataString(uri.AbsolutePath.TrimStart('/')),
+        Username = Uri.UnescapeDataString(username),
+        Password = Uri.UnescapeDataString(password),
+        SslMode = SslMode.Prefer
+    };
+
+    return builder.ConnectionString;
+}

@@ -1,0 +1,20 @@
+databases:
+  - name: supershoes-db
+    databaseName: supershoes
+    user: supershoes
+    plan: free
+
+services:
+  - type: web
+    name: supershoes
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__Default
+        fromDatabase:
+          name: supershoes-db
+          property: connectionString

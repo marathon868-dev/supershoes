@@ -1,0 +1,17 @@
+.git
+.gitignore
+.vs
+.vscode
+.idea
+bin
+obj
+node_modules
+docs
+db
+README.md
+DEPLOY.md
+render.yaml
+Dockerfile
+*.user
+*.suo
+*.log

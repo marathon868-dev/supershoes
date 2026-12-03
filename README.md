@@ -52,6 +52,17 @@ Tailwind CSS v4 подключён локально; исходник — `wwwro
 
 ---
 
+## 2.1. Деплой на Render
+
+Проект готов к запуску в Docker: есть `Dockerfile`, `.dockerignore`,
+`render.yaml` и автоматическая настройка порта/подключения к PostgreSQL.
+Пошаговая инструкция — в [DEPLOY.md](DEPLOY.md).
+
+Кратко: создайте Blueprint из `render.yaml` в Render Dashboard — он поднимет
+web-сервис и базу, а схема и демо-данные импортируются при первом старте.
+
+---
+
 ## 2. Учётные записи
 
 Вход выполняется **только по логину**, без пароля (как требует задание).
@@ -129,7 +140,10 @@ SuperShoes/
 │  ├─ supershoes.sql   дамп схемы и данных (pg_dump)
 │  ├─ ER-diagram.html  исходник ER-диаграммы
 │  └─ ER-diagram.pdf   ER-диаграмма для отчёта
-└─ docs/ОТЧЁТ.md       описание БД, 3НФ и проверка требований
+├─ docs/ОТЧЁТ.md       описание БД, 3НФ и проверка требований
+├─ Dockerfile          сборка образа для Render
+├─ render.yaml         Blueprint: web + PostgreSQL
+└─ DEPLOY.md           инструкция по деплою
 ```
 
 ---
