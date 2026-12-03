@@ -1,0 +1,13 @@
+<div class="wrap py-16">
+    <div class="mx-auto flex max-w-xl flex-col items-center rounded-2xl border border-line bg-white px-6 py-14 text-center">
+        <span class="grid h-16 w-16 place-items-center rounded-full bg-amber-50 text-amber-700"><svg class="icon icon-lg"><use href="#i-database"></use></svg></span>
+        <h1 class="mt-5 text-2xl font-black tracking-[-0.02em]">Нет связи с базой данных</h1>
+        <p class="mt-2 text-sm leading-6 text-muted-ink">
+            Не удалось получить товары из PostgreSQL. Проверьте, что сервер базы данных запущен и строка подключения в <code class="rounded bg-surface px-1.5 py-0.5 text-[11px]">appsettings.json</code> верна.
+        </p>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-sm">Повторить</a>
+            <a href="mailto:hello@supershoes.ru" class="btn btn-secondary btn-sm">Написать в поддержку</a>
+        </div>
+    </div>
+</div>

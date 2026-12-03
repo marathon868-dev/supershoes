@@ -1,0 +1,255 @@
+﻿@model HomeViewModel
+@{
+    var saleMode = Model.Catalog.Filter.SaleOnly;
+    var filter = Model.Catalog.Filter;
+
+    string CategoryImage(string slug) => slug switch
+    {
+        "running" => "/images/products/nike-air-zoom-pegasus.png",
+        "sneakers" => "/images/products/nike-air-max.png",
+        "classic" => "/images/products/converse-chuck-white.png",
+        "skate" => "/images/products/vans-old-skool.png",
+        "trekking" => "/images/products/salomon-speedcross.png",
+        _ => "/images/products/nike-air-max.png"
+    };
+}
+
+@if (!saleMode)
+{
+    <section class="wrap pt-5 md:pt-7">
+        <div class="hero-surface grid overflow-hidden lg:grid-cols-[1.02fr_0.98fr]">
+            <div class="relative z-10 flex flex-col justify-center px-6 py-10 md:px-12 md:py-14 xl:px-16">
+                <span class="badge badge-neutral w-fit">Новая коллекция · 2026</span>
+                <h1 class="text-balance mt-5 text-[38px] font-black leading-[0.96] tracking-[-0.045em] text-ink sm:text-5xl lg:text-[58px]">
+                    Кроссовки<br />для твоего ритма
+                </h1>
+                <p class="mt-5 max-w-md text-sm leading-6 text-neutral-600 md:text-[15px]">
+                    Беговые, городские и трейловые модели от Nike, ASICS, New Balance и других брендов. Оригинал, примерка и возврат 30 дней.
+                </p>
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <a href="#catalog" class="btn btn-primary">
+                        Смотреть каталог
+                        <svg class="icon icon-sm"><use href="#i-arrow-right"></use></svg>
+                    </a>
+                    <a asp-controller="Home" asp-action="Sale" class="btn btn-secondary">
+                        Скидки −25%
+                        <svg class="icon icon-sm"><use href="#i-tag"></use></svg>
+                    </a>
+                </div>
+                <div class="mt-9 flex flex-wrap gap-x-7 gap-y-3 text-[11px] font-medium text-neutral-600">
+                    <span class="flex items-center gap-2"><svg class="icon icon-sm"><use href="#i-shield"></use></svg> Только оригинал</span>
+                    <span class="flex items-center gap-2"><svg class="icon icon-sm"><use href="#i-return"></use></svg> Возврат 30 дней</span>
+                    <span class="flex items-center gap-2"><svg class="icon icon-sm"><use href="#i-truck"></use></svg> Доставка 1–3 дня</span>
+                </div>
+            </div>
+            <div class="relative flex min-h-[300px] items-center justify-center p-6 md:min-h-[420px] lg:p-10">
+                <div class="absolute left-1/2 top-1/2 h-[74%] w-[74%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/70" aria-hidden="true"></div>
+                <img src="~/images/products/nike-air-max.png" alt="Nike Air Max 270" class="relative z-10 max-h-[300px] w-full object-contain drop-shadow-[0_28px_45px_rgba(0,0,0,0.18)] md:max-h-[390px]" />
+                <a asp-controller="Product" asp-action="Details" asp-route-id="1" class="absolute bottom-5 left-5 z-20 flex items-center gap-3 rounded-xl border border-line bg-white p-3 pr-4 shadow-lg transition hover:-translate-y-0.5 md:bottom-8 md:left-8">
+                    <span class="grid h-9 w-9 place-items-center rounded-lg bg-surface">
+                        <svg class="icon icon-sm"><use href="#i-arrow-up-right"></use></svg>
+                    </span>
+                    <span>
+                        <span class="block text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-ink">Хит недели</span>
+                        <span class="block text-xs font-semibold text-ink">Nike Air Max 270</span>
+                        <span class="block text-sm font-bold text-ink">14 990 ₽</span>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="wrap mt-5">
+        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-4">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface text-ink"><svg class="icon"><use href="#i-truck"></use></svg></span>
+                <div><p class="text-[13px] font-semibold">Доставка 1–3 дня</p><p class="text-[11px] text-muted-ink">Бесплатно от 5 000 ₽</p></div>
+            </div>
+            <div class="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-4">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface text-ink"><svg class="icon"><use href="#i-return"></use></svg></span>
+                <div><p class="text-[13px] font-semibold">Возврат 30 дней</p><p class="text-[11px] text-muted-ink">Без лишних вопросов</p></div>
+            </div>
+            <div class="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-4">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface text-ink"><svg class="icon"><use href="#i-shield"></use></svg></span>
+                <div><p class="text-[13px] font-semibold">Гарантия оригинала</p><p class="text-[11px] text-muted-ink">Проверяем каждую пару</p></div>
+            </div>
+            <div class="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-4">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface text-ink"><svg class="icon"><use href="#i-headset"></use></svg></span>
+                <div><p class="text-[13px] font-semibold">Поддержка 7 дней</p><p class="text-[11px] text-muted-ink">Поможем с размером</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="wrap mt-14">
+        <div class="flex items-end justify-between gap-4">
+            <div>
+                <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-ink">Выбирай своё</p>
+                <h2 class="section-title mt-1">Категории</h2>
+            </div>
+            <a href="#catalog" class="link-quiet hidden items-center gap-1.5 sm:inline-flex">Весь каталог <svg class="icon icon-sm"><use href="#i-arrow-right"></use></svg></a>
+        </div>
+        <div class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+            @foreach (var category in Model.Catalog.Categories)
+            {
+                <a asp-controller="Home" asp-action="Index" asp-route-category="@category.Slug" class="category-tile group">
+                    <img src="@CategoryImage(category.Slug)" alt="@category.Name" loading="lazy" />
+                    <span class="relative z-10">
+                        <span class="block text-sm font-semibold text-ink">@category.Name</span>
+                        <span class="mt-0.5 block text-[11px] text-muted-ink">@category.Count @Formatting.Plural(category.Count, "модель", "модели", "моделей")</span>
+                    </span>
+                </a>
+            }
+        </div>
+    </section>
+
+    if (Model.ShowFeatured)
+    {
+        <section class="wrap mt-14">
+            <div class="flex items-end justify-between gap-4">
+                <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-ink">Выбор редакции</p>
+                    <h2 class="section-title mt-1">Хиты недели</h2>
+                </div>
+                <a asp-controller="Home" asp-action="Index" asp-route-sort="popular" class="link-quiet hidden items-center gap-1.5 sm:inline-flex">Все модели <svg class="icon icon-sm"><use href="#i-arrow-right"></use></svg></a>
+            </div>
+            <div class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 xl:grid-cols-4">
+                @foreach (var card in Model.Featured)
+                {
+                    @await Html.PartialAsync("_ProductCard", card)
+                }
+            </div>
+        </section>
+    }
+
+    <section class="wrap mt-14">
+        <div class="relative overflow-hidden rounded-2xl bg-ink px-6 py-9 text-white md:px-12 md:py-12">
+            <div class="relative z-10 max-w-lg">
+                <span class="badge bg-sale text-white">−25%</span>
+                <h2 class="mt-4 text-3xl font-black leading-[1.02] tracking-[-0.03em] md:text-[42px]">Скидка на модели,<br />которые ждут тебя</h2>
+                <p class="mt-3 max-w-md text-[13px] leading-6 text-neutral-400">
+                    Скидка 25% действует на товары, которые не заказывали в прошлом месяце. Цена уже пересчитана в каталоге.
+                </p>
+                <a asp-controller="Home" asp-action="Sale" class="btn btn-secondary mt-6 bg-white text-ink hover:bg-neutral-100">
+                    Смотреть скидки
+                    <svg class="icon icon-sm"><use href="#i-arrow-right"></use></svg>
+                </a>
+            </div>
+            <img src="~/images/products/salomon-speedcross.png" alt="Salomon Speedcross 6" class="pointer-events-none absolute -bottom-10 right-0 h-[240px] w-auto rotate-[-8deg] object-contain opacity-90 md:right-8 md:h-[300px]" loading="lazy" />
+        </div>
+    </section>
+}
+else
+{
+    <section class="wrap pt-7">
+        <div class="rounded-2xl bg-ink px-6 py-10 text-white md:px-12 md:py-12">
+            <span class="badge bg-sale text-white">Sale</span>
+            <h1 class="mt-4 text-[36px] font-black leading-[1.02] tracking-[-0.04em] md:text-[52px]">Скидки −25%</h1>
+            <p class="mt-3 max-w-xl text-sm leading-6 text-neutral-400">
+                Модели, которые не заказывали в прошлом месяце. Скидка уже учтена в цене — ищите красную плашку −25%.
+            </p>
+        </div>
+    </section>
+}
+
+<section id="catalog" class="wrap mt-12 scroll-mt-36">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-ink">@(saleMode ? "Выгодные цены" : "Всё в одном месте")</p>
+            <h2 class="section-title mt-1">@(saleMode ? "Товары со скидкой" : "Каталог")</h2>
+        </div>
+        <div class="flex items-center gap-3">
+            <label class="flex items-center gap-2 text-[12px] text-muted-ink">
+                Сортировка
+                <span class="relative">
+                    <select id="sortSelect" class="select h-10 min-w-[190px] pr-9 text-[13px]">
+                        <option value="popular" selected="@(filter.Sort == "popular")">Сначала популярные</option>
+                        <option value="new" selected="@(filter.Sort == "new")">Сначала новые</option>
+                        <option value="price_asc" selected="@(filter.Sort == "price_asc")">Цена: по возрастанию</option>
+                        <option value="price_desc" selected="@(filter.Sort == "price_desc")">Цена: по убыванию</option>
+                        <option value="name" selected="@(filter.Sort == "name")">По названию</option>
+                    </select>
+                    <svg class="icon icon-sm pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-ink"><use href="#i-chevron-down"></use></svg>
+                </span>
+            </label>
+        </div>
+    </div>
+
+    <div class="mt-6 grid items-start gap-7 lg:grid-cols-[236px_minmax(0,1fr)]" id="catalogSection" data-sale="@(saleMode ? "true" : "false")">
+        <aside class="lg:sticky lg:top-[148px]">
+            <form id="filterForm" method="get" action="@(saleMode ? Url.Action("Sale", "Home") : Url.Action("Index", "Home"))" class="rounded-xl border border-line bg-white p-5">
+                <input type="hidden" name="q" id="filterQuery" value="@filter.Query" />
+                <div class="flex items-center justify-between">
+                    <h3 class="flex items-center gap-2 text-sm font-bold text-ink">
+                        <svg class="icon icon-sm"><use href="#i-filter"></use></svg> Фильтры
+                    </h3>
+                    <a href="@(saleMode ? Url.Action("Sale", "Home") : Url.Action("Index", "Home"))" class="link-quiet text-[11px]">Сбросить</a>
+                </div>
+
+                <div class="mt-5 border-t border-line-soft pt-5">
+                    <p class="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-ink">Категория</p>
+                    <div class="space-y-1">
+                        <label class="flex cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-[13px] transition hover:bg-surface">
+                            <span class="flex items-center gap-2">
+                                <input type="radio" name="category" value="" checked="@(string.IsNullOrWhiteSpace(filter.Category))" class="h-3.5 w-3.5 accent-black" />
+                                Все категории
+                            </span>
+                        </label>
+                        @foreach (var category in Model.Catalog.Categories)
+                        {
+                            <label class="flex cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-[13px] transition hover:bg-surface">
+                                <span class="flex items-center gap-2">
+                                    <input type="radio" name="category" value="@category.Slug" checked="@(filter.Category == category.Slug)" class="h-3.5 w-3.5 accent-black" />
+                                    @category.Name
+                                </span>
+                                <span class="text-[11px] text-neutral-400">@category.Count</span>
+                            </label>
+                        }
+                    </div>
+                </div>
+
+                <div class="mt-5 border-t border-line-soft pt-5">
+                    <p class="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-ink">Бренд</p>
+                    <div class="no-scrollbar max-h-52 space-y-1 overflow-y-auto pr-1">
+                        @foreach (var brand in Model.Catalog.Brands)
+                        {
+                            <label class="flex cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-[13px] transition hover:bg-surface">
+                                <span class="flex items-center gap-2">
+                                    <input type="checkbox" name="brand" value="@brand.Slug" checked="@filter.Brands.Contains(brand.Slug)" class="h-3.5 w-3.5 rounded accent-black" />
+                                    @brand.Name
+                                </span>
+                                <span class="text-[11px] text-neutral-400">@brand.Count</span>
+                            </label>
+                        }
+                    </div>
+                </div>
+
+                <div class="mt-5 border-t border-line-soft pt-5">
+                    <p class="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-ink">Цена, ₽</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="number" name="minPrice" value="@filter.MinPrice" min="0" step="100" inputmode="numeric" data-numeric placeholder="@(Model.Catalog.MinAvailablePrice?.ToString("N0"))" class="input input-sm" aria-label="Минимальная цена" />
+                        <input type="number" name="maxPrice" value="@filter.MaxPrice" min="0" step="100" inputmode="numeric" data-numeric placeholder="@(Model.Catalog.MaxAvailablePrice?.ToString("N0"))" class="input input-sm" aria-label="Максимальная цена" />
+                    </div>
+                    <p class="field-hint">Диапазон: @(Model.Catalog.MinAvailablePrice?.ToRub() ?? "—") — @(Model.Catalog.MaxAvailablePrice?.ToRub() ?? "—")</p>
+                </div>
+
+                <noscript>
+                    <button type="submit" class="btn btn-primary btn-sm mt-5 w-full">Применить фильтры</button>
+                </noscript>
+            </form>
+        </aside>
+
+        <div class="min-w-0">
+            <div class="relative">
+                <div id="catalogLoader" class="pointer-events-none absolute inset-0 z-10 hidden items-start justify-center bg-white/60 pt-16">
+                    <span class="flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white">
+                        <svg class="icon icon-sm animate-spin"><use href="#i-return"></use></svg>
+                        Загружаем товары
+                    </span>
+                </div>
+                <div id="catalogResults">
+                    @await Html.PartialAsync("_ProductGrid", Model.Catalog)
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

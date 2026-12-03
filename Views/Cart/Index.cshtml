@@ -1,0 +1,157 @@
+@model CartViewModel
+@{
+    var itemWord = Formatting.Plural(Model.ItemCount, "товар", "товара", "товаров");
+}
+<div class="wrap pt-6">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a asp-controller="Home" asp-action="Index">Главная</a>
+        <svg class="icon icon-sm text-neutral-300"><use href="#i-chevron-right"></use></svg>
+        <span class="text-ink">Корзина</span>
+    </nav>
+
+    <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <h1 class="text-[30px] font-black tracking-[-0.03em] md:text-[38px]">Корзина</h1>
+            @if (!Model.IsEmpty)
+            {
+                <p class="mt-1 text-[13px] text-muted-ink">@Model.ItemCount @itemWord в заказе</p>
+            }
+        </div>
+        @if (!Model.IsEmpty)
+        {
+            <form asp-controller="Cart" asp-action="Clear" method="post">
+                <button type="submit" class="link-quiet inline-flex items-center gap-1.5">
+                    <svg class="icon icon-sm"><use href="#i-trash"></use></svg> Очистить корзину
+                </button>
+            </form>
+        }
+    </div>
+
+    @foreach (var warning in Model.Warnings)
+    {
+        <div class="alert-warning mt-5">
+            <svg class="icon icon-sm mt-0.5"><use href="#i-alert"></use></svg>
+            <span>@warning</span>
+        </div>
+    }
+
+    @if (Model.IsEmpty)
+    {
+        <div class="mt-8 flex flex-col items-center justify-center rounded-2xl border border-line bg-surface px-6 py-20 text-center">
+            <span class="grid h-16 w-16 place-items-center rounded-full bg-white text-muted-ink">
+                <svg class="icon icon-lg"><use href="#i-cart"></use></svg>
+            </span>
+            <h2 class="mt-5 text-xl font-bold">В корзине пока пусто</h2>
+            <p class="mt-2 max-w-sm text-sm text-muted-ink">Выберите пару в каталоге — мы сохраним её здесь и поможем оформить заказ.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary mt-6">
+                Перейти в каталог
+                <svg class="icon icon-sm"><use href="#i-arrow-right"></use></svg>
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="mt-7 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+            <section class="rounded-xl border border-line bg-white">
+                @foreach (var line in Model.Lines)
+                {
+                    <article class="flex flex-col gap-4 border-b border-line-soft p-4 last:border-b-0 sm:flex-row sm:p-5">
+                        <a asp-controller="Product" asp-action="Details" asp-route-id="@line.Product.Id" class="flex h-28 w-full shrink-0 items-center justify-center rounded-lg bg-surface p-2 sm:h-28 sm:w-28">
+                            <img src="@line.Product.ImagePath" alt="@line.Product.Name" class="h-full w-full object-contain" loading="lazy" />
+                        </a>
+                        <div class="flex min-w-0 flex-1 flex-col">
+                            <div class="flex items-start justify-between gap-4">
+                                <div class="min-w-0">
+                                    <p class="product-brand">@line.Product.Brand.Name</p>
+                                    <a asp-controller="Product" asp-action="Details" asp-route-id="@line.Product.Id" class="mt-0.5 block text-sm font-semibold text-ink hover:opacity-70">@line.Product.Name</a>
+                                    <p class="mt-1 text-[12px] text-muted-ink">Размер: <span class="font-medium text-ink">@line.Size EU</span> · @line.Product.Color</p>
+                                    @if (line.Stock <= 3)
+                                    {
+                                        <p class="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-sale-dark">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-sale"></span>
+                                            Осталось @line.Stock @Formatting.Plural(line.Stock, "пара", "пары", "пар")
+                                        </p>
+                                    }
+                                </div>
+                                <form asp-controller="Cart" asp-action="Remove" method="post" class="shrink-0">
+                                    <input type="hidden" name="productId" value="@line.Product.Id" />
+                                    <input type="hidden" name="size" value="@line.Size" />
+                                    <button type="submit" class="grid h-8 w-8 place-items-center rounded-full text-muted-ink transition hover:bg-red-50 hover:text-sale-dark" aria-label="Удалить товар">
+                                        <svg class="icon icon-sm"><use href="#i-trash"></use></svg>
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="mt-auto flex flex-wrap items-end justify-between gap-3 pt-3">
+                                <form asp-controller="Cart" asp-action="Update" method="post">
+                                    <input type="hidden" name="productId" value="@line.Product.Id" />
+                                    <input type="hidden" name="size" value="@line.Size" />
+                                    <div class="qty-box">
+                                        <button type="submit" name="quantity" value="@(line.Quantity - 1)" class="qty-btn" aria-label="Уменьшить количество">
+                                            <svg class="icon icon-sm"><use href="#i-minus"></use></svg>
+                                        </button>
+                                        <span class="qty-value flex items-center justify-center">@line.Quantity</span>
+                                        <button type="submit" name="quantity" value="@(line.Quantity + 1)" class="qty-btn" aria-label="Увеличить количество" disabled="@(line.Quantity >= line.Stock || line.Quantity >= CartService.MaxQuantityPerLine)">
+                                            <svg class="icon icon-sm"><use href="#i-plus"></use></svg>
+                                        </button>
+                                    </div>
+                                </form>
+                                <div class="text-right">
+                                    <p class="text-base font-bold text-ink">@line.LineTotal.ToRub()</p>
+                                    @if (line.DiscountPercent > 0)
+                                    {
+                                        <p class="text-[11px] text-muted-ink">
+                                            <span class="line-through">@((line.UnitPrice * line.Quantity).ToRub())</span>
+                                            · скидка @(line.DiscountPercent)%
+                                        </p>
+                                    }
+                                    else
+                                    {
+                                        <p class="text-[11px] text-muted-ink">@line.UnitPrice.ToRub() / шт.</p>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </section>
+
+            <aside class="sticky top-[160px] rounded-xl border border-line bg-white p-5">
+                <h2 class="text-base font-bold">Итого</h2>
+                <dl class="mt-4 space-y-3 text-sm">
+                    <div class="flex items-center justify-between gap-4">
+                        <dt class="text-muted-ink">Товары (@Model.ItemCount)</dt>
+                        <dd class="font-medium">@Model.Subtotal.ToRub()</dd>
+                    </div>
+                    @if (Model.DiscountTotal > 0)
+                    {
+                        <div class="flex items-center justify-between gap-4 text-sale-dark">
+                            <dt>Скидка 25%</dt>
+                            <dd class="font-semibold">−@Model.DiscountTotal.ToRub()</dd>
+                        </div>
+                    }
+                    <div class="flex items-center justify-between gap-4">
+                        <dt class="text-muted-ink">Доставка</dt>
+                        <dd class="font-medium text-emerald-600">Бесплатно</dd>
+                    </div>
+                </dl>
+                <div class="mt-5 flex items-end justify-between gap-4 border-t border-line pt-5">
+                    <span class="text-sm font-semibold">К оплате</span>
+                    <span class="text-2xl font-black tracking-[-0.02em]">@Model.Total.ToRub()</span>
+                </div>
+                <a asp-controller="Checkout" asp-action="Index" class="btn btn-primary mt-5 w-full">
+                    Перейти к оформлению
+                    <svg class="icon icon-sm"><use href="#i-arrow-right"></use></svg>
+                </a>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-ghost mt-2 w-full text-[13px]">
+                    <svg class="icon icon-sm"><use href="#i-chevron-left"></use></svg>
+                    Продолжить покупки
+                </a>
+                <div class="mt-4 flex items-start gap-2 rounded-lg bg-surface px-3 py-3 text-[11px] leading-5 text-muted-ink">
+                    <svg class="icon icon-sm mt-0.5"><use href="#i-check"></use></svg>
+                    <span>Скидка уже учтена. Оплата при получении или картой онлайн. Примерка перед оплатой.</span>
+                </div>
+            </aside>
+        </div>
+    }
+</div>

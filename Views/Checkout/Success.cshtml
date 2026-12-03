@@ -1,0 +1,75 @@
+@model Order
+<div class="wrap pt-8">
+    <div class="mx-auto max-w-3xl">
+        <div class="flex flex-col items-center text-center">
+            <span class="grid h-16 w-16 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+                <svg class="icon icon-lg"><use href="#i-check"></use></svg>
+            </span>
+            <h1 class="mt-5 text-[30px] font-black tracking-[-0.03em] md:text-[38px]">Заказ оформлен</h1>
+            <p class="mt-2 max-w-lg text-sm leading-6 text-muted-ink">
+                Спасибо! Мы приняли заказ <span class="font-semibold text-ink">@Model.OrderNumber</span> и уже собираем его. Менеджер свяжется с вами для подтверждения.
+            </p>
+        </div>
+
+        <div class="mt-8 rounded-xl border border-line bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+                <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-ink">Заказ</p>
+                    <p class="mt-0.5 text-sm font-bold">@Model.OrderNumber</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-ink">Дата</p>
+                    <p class="mt-0.5 text-sm font-semibold">@Model.CreatedAt.ToDayTime()</p>
+                </div>
+                <span class="status-pill @Model.Status.ToCssClass()">@Model.Status.ToRussian()</span>
+            </div>
+
+            <div class="divide-y divide-line-soft">
+                @foreach (var item in Model.Items)
+                {
+                    <div class="flex items-center gap-4 px-5 py-4">
+                        <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-surface p-1.5">
+                            <img src="@item.Product.ImagePath" alt="@item.Product.Name" class="h-full w-full object-contain" loading="lazy" />
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate text-sm font-semibold">@item.Product.Name</p>
+                            <p class="text-[11px] text-muted-ink">Размер @item.Size EU · @item.Quantity шт. @(item.DiscountPercent > 0 ? $"· скидка {item.DiscountPercent}%" : "")</p>
+                        </div>
+                        <p class="shrink-0 text-sm font-bold">@item.LineTotal.ToRub()</p>
+                    </div>
+                }
+            </div>
+
+            <div class="grid gap-5 border-t border-line px-5 py-5 sm:grid-cols-2">
+                <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-ink">Доставка</p>
+                    <p class="mt-1.5 text-[13px] font-medium">@Model.CustomerName</p>
+                    <p class="text-[12px] leading-5 text-muted-ink">@Model.Address</p>
+                    <p class="text-[12px] text-muted-ink">@Model.Phone</p>
+                </div>
+                <div class="sm:text-right">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-ink">Сумма</p>
+                    <p class="mt-1 text-2xl font-black tracking-[-0.02em]">@Model.Total.ToRub()</p>
+                    @if (Model.DiscountTotal > 0)
+                    {
+                        <p class="text-[11px] text-sale-dark">Скидка: −@Model.DiscountTotal.ToRub()</p>
+                    }
+                    <p class="text-[11px] text-muted-ink">Оплата при получении или онлайн</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+            <a asp-controller="Account" asp-action="Orders" class="btn btn-primary">
+                Мои заказы
+                <svg class="icon icon-sm"><use href="#i-arrow-right"></use></svg>
+            </a>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Продолжить покупки</a>
+        </div>
+
+        <div class="mt-5 flex items-start gap-3 rounded-xl border border-line bg-surface px-5 py-4 text-[12px] leading-5 text-muted-ink">
+            <svg class="icon icon-sm mt-0.5"><use href="#i-headset"></use></svg>
+            <span>Если нужно изменить адрес или время доставки, позвоните по номеру <a href="tel:88005553535" class="font-semibold text-ink">8 800 555-35-35</a> и назовите номер заказа.</span>
+        </div>
+    </div>
+</div>

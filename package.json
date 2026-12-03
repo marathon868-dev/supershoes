@@ -1,0 +1,17 @@
+{
+  "name": "supershoes",
+  "version": "1.0.0",
+  "description": "SuperShoes — учебный интернет-магазин кроссовок на ASP.NET Core MVC + PostgreSQL",
+  "scripts": {
+    "css:build": "tailwindcss -i ./wwwroot/css/input.css -o ./wwwroot/css/app.css --minify",
+    "css:watch": "tailwindcss -i ./wwwroot/css/input.css -o ./wwwroot/css/app.css --watch"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

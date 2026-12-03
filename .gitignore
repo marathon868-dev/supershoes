@@ -1,0 +1,19 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+## Node
+node_modules/
+npm-debug.log*
+
+## IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+
+## Logs
+*.log

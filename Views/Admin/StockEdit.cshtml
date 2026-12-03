@@ -1,0 +1,72 @@
+@model StockEditViewModel
+@{
+    Layout = "_AdminLayout";
+}
+<div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+        <a asp-controller="Admin" asp-action="Stock" class="link-quiet inline-flex items-center gap-1.5">
+            <svg class="icon icon-sm"><use href="#i-chevron-left"></use></svg> К остаткам
+        </a>
+        <h2 class="mt-2 text-2xl font-black tracking-[-0.02em]">@Model.Product.Name</h2>
+        <p class="mt-1 text-[12px] text-muted-ink">@Model.Product.Brand.Name · @Model.Product.Sku · текущий остаток @Model.Product.TotalStock шт.</p>
+    </div>
+</div>
+
+<form asp-controller="Admin" asp-action="StockEdit" method="post" class="mt-5">
+    <input type="hidden" name="productId" value="@Model.Product.Id" />
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert-error mb-4">
+            <svg class="icon icon-sm mt-0.5"><use href="#i-alert"></use></svg>
+            <div>
+                <p class="font-semibold">Проверьте остатки</p>
+                <div asp-validation-summary="ModelOnly" class="mt-1 text-[12px]"></div>
+            </div>
+        </div>
+    }
+
+    <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <section class="rounded-xl border border-line bg-white p-5">
+            <div class="flex items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-sm font-bold">Остатки по размерам</h3>
+                    <p class="mt-0.5 text-[11px] text-muted-ink">0 — размер снимается с продажи</p>
+                </div>
+                <svg class="icon text-muted-ink"><use href="#i-ruler"></use></svg>
+            </div>
+            <div class="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6">
+                @for (var i = 0; i < Model.Variants.Count; i++)
+                {
+                    <label class="rounded-xl border border-line px-2 py-2.5 text-center transition focus-within:border-ink">
+                        <span class="block text-[11px] font-semibold text-muted-ink">@Model.Variants[i].Size EU</span>
+                        <input type="hidden" asp-for="Variants[i].Size" />
+                        <input asp-for="Variants[i].Stock" type="number" min="0" max="100000" inputmode="numeric" data-numeric class="mt-1 h-9 w-full rounded-md border border-line text-center text-[13px] font-semibold outline-none focus:border-ink" />
+                    </label>
+                }
+            </div>
+            <span asp-validation-for="Variants" class="field-error"></span>
+            <div class="mt-4 flex items-start gap-2 rounded-lg bg-surface px-3 py-3 text-[11px] leading-5 text-muted-ink">
+                <svg class="icon icon-sm mt-0.5"><use href="#i-info"></use></svg>
+                <span>Изменения сохраняются одной транзакцией. После пересчёта остатков цены и скидки пересчитаются автоматически.</span>
+            </div>
+        </section>
+
+        <aside class="space-y-5">
+            <section class="rounded-xl border border-line bg-white p-5">
+                <div class="flex aspect-[4/3] items-center justify-center rounded-lg bg-surface p-4">
+                    <img src="@Model.Product.ImagePath" alt="@Model.Product.Name" class="h-full w-full object-contain" />
+                </div>
+                <p class="mt-3 text-[13px] font-semibold">@Model.Product.Name</p>
+                <p class="text-[11px] text-muted-ink">@Model.Product.Category?.Name · @Model.Product.Color</p>
+                <p class="mt-2 text-lg font-black">@Model.Product.Price.ToRub()</p>
+            </section>
+            <div class="rounded-xl border border-line bg-white p-4">
+                <a asp-controller="Admin" asp-action="Stock" class="btn btn-secondary btn-sm w-full">Отмена</a>
+                <button type="submit" class="btn btn-primary btn-sm mt-2 w-full">
+                    <svg class="icon icon-sm"><use href="#i-check"></use></svg> Сохранить остатки
+                </button>
+            </div>
+        </aside>
+    </div>
+</form>

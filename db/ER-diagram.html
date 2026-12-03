@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>SuperShoes — ER-диаграмма базы данных</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #ffffff; color: #0a0a0a; }
+  body {
+    font-family: "Segoe UI", "Inter", Arial, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .sheet {
+    width: 1300px;
+    padding: 26px 30px 18px;
+    margin: 0 auto;
+  }
+  .doc-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 2px solid #0a0a0a;
+    padding-bottom: 12px;
+  }
+  .doc-head h1 {
+    margin: 0;
+    font-size: 27px;
+    letter-spacing: -0.02em;
+  }
+  .doc-head p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #6c6c6c;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: #0a0a0a;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+  }
+  .brand span { color: #8a8a8a; }
+  .meta {
+    display: flex;
+    gap: 22px;
+    margin-top: 12px;
+    font-size: 10.5px;
+    color: #6c6c6c;
+  }
+  .meta b { color: #0a0a0a; }
+  .legend {
+    display: flex;
+    gap: 18px;
+    margin-left: auto;
+    font-size: 10px;
+    color: #6c6c6c;
+    align-items: center;
+  }
+  .k {
+    display: inline-block;
+    min-width: 24px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 8px;
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: 0.04em;
+    vertical-align: middle;
+  }
+  .k-pk { background: #0a0a0a; color: #fff; }
+  .k-fk { background: #e8e8e8; color: #444; }
+  .k-uq { background: #fff; color: #444; border: 1px solid #b9b9b9; }
+
+  .diagram {
+    position: relative;
+    width: 1240px;
+    height: 1110px;
+    margin-top: 14px;
+  }
+  .entity {
+    position: absolute;
+    background: #fff;
+    border: 1px solid #d9d9d9;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+  }
+  .entity-head {
+    height: 36px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0a0a0a;
+    color: #fff;
+  }
+  .entity-head strong { font-size: 12px; letter-spacing: 0.02em; }
+  .entity-head em {
+    font-style: normal;
+    font-size: 7.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #bdbdbd;
+  }
+  .field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 10px;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 10px;
+  }
+  .field:last-child { border-bottom: 0; }
+  .field .name { font-weight: 600; color: #161616; white-space: nowrap; }
+  .field .type { margin-left: auto; color: #8a8a8a; font-size: 8.5px; white-space: nowrap; }
+  .field .k { min-width: 21px; padding: 0 4px; font-size: 7px; line-height: 13px; }
+  .field .spacer { width: 21px; flex: 0 0 21px; }
+  .note {
+    position: absolute;
+    left: 40px;
+    bottom: 6px;
+    right: 40px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: #8a8a8a;
+    border-top: 1px solid #ececec;
+    padding-top: 8px;
+  }
+  .note b { color: #444; }
+  svg.wires {
+    position: absolute;
+    inset: 0;
+    width: 1240px;
+    height: 1110px;
+    overflow: visible;
+  }
+  @page { size: A3 landscape; margin: 8mm; }
+  @media print {
+    .sheet { width: 100%; padding: 0; zoom: 0.84; }
+    .diagram { transform-origin: top left; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="doc-head">
+    <div>
+      <h1>SuperShoes — ER-диаграмма базы данных</h1>
+      <p>PostgreSQL · нормализация до третьей нормальной формы (3НФ) · 8 сущностей</p>
+    </div>
+    <div>
+      <div class="brand"><span class="brand-mark">S</span>Super<span>Shoes</span></div>
+    </div>
+  </div>
+
+  <div class="meta">
+    <span><b>СУБД:</b> PostgreSQL 17</span>
+    <span><b>Схема:</b> public</span>
+    <span><b>Доступ:</b> EF Core 10 / Npgsql</span>
+    <span><b>Учебный проект:</b> 2026</span>
+    <div class="legend">
+      <span><span class="k k-pk">PK</span> первичный ключ</span>
+      <span><span class="k k-fk">FK</span> внешний ключ</span>
+      <span><span class="k k-uq">UQ</span> уникальное значение</span>
+      <span><b>1 — ∞</b> один ко многим</span>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <svg class="wires" viewBox="0 0 1240 1110" aria-hidden="true">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#9a9a9a"></path>
+        </marker>
+      </defs>
+      <g fill="none" stroke="#9a9a9a" stroke-width="1.5" marker-end="url(#arrow)">
+        <path d="M 145 150 L 145 190"></path>
+        <path d="M 145 406 L 145 470"></path>
+        <path d="M 170 830 L 170 870"></path>
+        <path d="M 575 174 L 575 220 L 640 220 L 640 270"></path>
+        <path d="M 875 174 L 875 220 L 800 220 L 800 270"></path>
+        <path d="M 880 400 L 920 400 L 920 470 L 960 470"></path>
+        <path d="M 560 520 L 500 520 L 500 978 L 320 978"></path>
+      </g>
+      <g font-family="Segoe UI, Arial, sans-serif" font-size="8.5" fill="#6c6c6c">
+        <text x="150" y="176">1</text><text x="150" y="186">∞</text>
+        <text x="150" y="444">1</text><text x="150" y="466">∞</text>
+        <text x="176" y="856">1</text><text x="176" y="866">∞</text>
+        <text x="580" y="210">1</text><text x="634" y="264">∞</text>
+        <text x="880" y="210">1</text><text x="794" y="264">∞</text>
+        <text x="926" y="464">∞</text>
+        <text x="350" y="973">∞</text>
+      </g>
+    </svg>
+
+    <!-- roles -->
+    <div class="entity" style="left:20px; top:30px; width:250px; height:120px;">
+      <div class="entity-head"><strong>roles</strong><em>СПРАВОЧНИК</em></div>
+      <div class="field"><span class="k k-pk">PK</span><span class="name">Id</span><span class="type">int</span></div>
+      <div class="field"><span class="k k-uq">UQ</span><span class="name">Code</span><span class="type">varchar(32)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">Name</span><span class="type">varchar(64)</span></div>
+    </div>
+
+    <!-- users -->
+    <div class="entity" style="left:20px; top:190px; width:250px; height:216px;">
+      <div class="entity-head"><strong>users</strong><em>ПОЛЬЗОВАТЕЛИ</em></div>
+      <div class="field"><span class="k k-pk">PK</span><span class="name">Id</span><span class="type">int</span></div>
+      <div class="field"><span class="k k-uq">UQ</span><span class="name">Login</span><span class="type">varchar(64)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">FullName</span><span class="type">varchar(160)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">Email</span><span class="type">varchar(160)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">Phone</span><span class="type">varchar(32)</span></div>
+      <div class="field"><span class="k k-fk">FK</span><span class="name">RoleId</span><span class="type">int → roles.Id</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">CreatedAt</span><span class="type">timestamptz</span></div>
+    </div>
+
+    <!-- orders -->
+    <div class="entity" style="left:20px; top:470px; width:300px; height:360px;">
+      <div class="entity-head"><strong>orders</strong><em>ЗАКАЗЫ</em></div>
+      <div class="field"><span class="k k-pk">PK</span><span class="name">Id</span><span class="type">int</span></div>
+      <div class="field"><span class="k k-uq">UQ</span><span class="name">OrderNumber</span><span class="type">varchar(40)</span></div>
+      <div class="field"><span class="k k-fk">FK</span><span class="name">UserId</span><span class="type">int → users.Id</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">CustomerName</span><span class="type">varchar(160)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">Phone</span><span class="type">varchar(32)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">Email</span><span class="type">varchar(160)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">Address</span><span class="type">varchar(300)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">Comment</span><span class="type">varchar(500)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">Status</span><span class="type">int (enum)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">CreatedAt</span><span class="type">timestamptz</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">Subtotal</span><span class="type">numeric(12,2)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">DiscountTotal</span><span class="type">numeric(12,2)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">Total</span><span class="type">numeric(12,2)</span></div>
+    </div>
+
+    <!-- order_items -->
+    <div class="entity" style="left:20px; top:870px; width:300px; height:216px;">
+      <div class="entity-head"><strong>order_items</strong><em>СТРОКИ ЗАКАЗА</em></div>
+      <div class="field"><span class="k k-pk">PK</span><span class="name">Id</span><span class="type">int</span></div>
+      <div class="field"><span class="k k-fk">FK</span><span class="name">OrderId</span><span class="type">int → orders.Id</span></div>
+      <div class="field"><span class="k k-fk">FK</span><span class="name">ProductId</span><span class="type">int → products.Id</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">Size</span><span class="type">int (35–48)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">Quantity</span><span class="type">int</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">UnitPrice</span><span class="type">numeric(10,2)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">DiscountPercent</span><span class="type">int</span></div>
+    </div>
+
+    <!-- categories -->
+    <div class="entity" style="left:450px; top:30px; width:250px; height:144px;">
+      <div class="entity-head"><strong>categories</strong><em>КАТЕГОРИИ</em></div>
+      <div class="field"><span class="k k-pk">PK</span><span class="name">Id</span><span class="type">int</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">Name</span><span class="type">varchar(80)</span></div>
+      <div class="field"><span class="k k-uq">UQ</span><span class="name">Slug</span><span class="type">varchar(80)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">SortOrder</span><span class="type">int</span></div>
+    </div>
+
+    <!-- brands -->
+    <div class="entity" style="left:750px; top:30px; width:250px; height:144px;">
+      <div class="entity-head"><strong>brands</strong><em>БРЕНДЫ</em></div>
+      <div class="field"><span class="k k-pk">PK</span><span class="name">Id</span><span class="type">int</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">Name</span><span class="type">varchar(80)</span></div>
+      <div class="field"><span class="k k-uq">UQ</span><span class="name">Slug</span><span class="type">varchar(80)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">Country</span><span class="type">varchar(80)</span></div>
+    </div>
+
+    <!-- products -->
+    <div class="entity" style="left:560px; top:270px; width:320px; height:312px;">
+      <div class="entity-head"><strong>products</strong><em>ТОВАРЫ</em></div>
+      <div class="field"><span class="k k-pk">PK</span><span class="name">Id</span><span class="type">int</span></div>
+      <div class="field"><span class="k k-uq">UQ</span><span class="name">Sku</span><span class="type">varchar(40)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">Name</span><span class="type">varchar(160)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">Description</span><span class="type">varchar(1200)</span></div>
+      <div class="field"><span class="k k-fk">FK</span><span class="name">BrandId</span><span class="type">int → brands.Id</span></div>
+      <div class="field"><span class="k k-fk">FK</span><span class="name">CategoryId</span><span class="type">int → categories.Id</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">Price</span><span class="type">numeric(10,2)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">Color</span><span class="type">varchar(64)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">ImagePath</span><span class="type">varchar(260)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">IsActive</span><span class="type">boolean</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">CreatedAt</span><span class="type">timestamptz</span></div>
+    </div>
+
+    <!-- product_variants -->
+    <div class="entity" style="left:960px; top:420px; width:280px; height:144px;">
+      <div class="entity-head"><strong>product_variants</strong><em>РАЗМЕРЫ</em></div>
+      <div class="field"><span class="k k-pk">PK</span><span class="name">Id</span><span class="type">int</span></div>
+      <div class="field"><span class="k k-fk">FK</span><span class="name">ProductId</span><span class="type">int → products.Id</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">Size</span><span class="type">int (35–48)</span></div>
+      <div class="field"><span class="spacer"></span><span class="name">Stock</span><span class="type">int ≥ 0</span></div>
+    </div>
+
+    <div class="note">
+      <span><b>Связи:</b> roles 1—∞ users; users 1—∞ orders; orders 1—∞ order_items; products 1—∞ order_items; products 1—∞ product_variants; brands 1—∞ products; categories 1—∞ products.</span>
+      <span><b>Ограничения:</b> UNIQUE (ProductId, Size), CHECK на цену, остаток, размер и скидку.</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

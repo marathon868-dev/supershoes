@@ -1,0 +1,133 @@
+@inject CartService CartService
+@{
+    Layout = null;
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    var isAdmin = User.IsInRole("admin");
+    var isStaff = User.IsStaff();
+    var toastSuccess = TempData["ToastSuccess"] as string;
+    var toastError = TempData["ToastError"] as string;
+
+    string Active(params string[] actions) => actions.Contains(currentAction) ? "admin-nav-link admin-nav-link-active" : "admin-nav-link";
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] is string t ? $"{t} — SuperShoes Admin" : "SuperShoes Admin")</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+</head>
+<body class="min-h-screen bg-[#f4f4f2] text-ink">
+    @await Html.PartialAsync("_Icons")
+
+    <div class="toast-stack" id="toastStack">
+        @if (!string.IsNullOrWhiteSpace(toastSuccess))
+        {
+            <div class="toast toast-success" data-toast>
+                <svg class="icon icon-sm"><use href="#i-check"></use></svg>
+                <span>@toastSuccess</span>
+            </div>
+        }
+        @if (!string.IsNullOrWhiteSpace(toastError))
+        {
+            <div class="toast toast-error" data-toast>
+                <svg class="icon icon-sm"><use href="#i-alert"></use></svg>
+                <span>@toastError</span>
+            </div>
+        }
+    </div>
+
+    <aside class="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col bg-ink text-white lg:flex">
+        <div class="flex h-16 items-center border-b border-white/10 px-5">
+            <a asp-controller="Home" asp-action="Index" class="flex items-center gap-2.5">
+                <span class="grid h-8 w-8 place-items-center rounded-lg bg-white text-[15px] font-black leading-none text-ink">S</span>
+                <span class="text-[18px] font-extrabold tracking-[-0.045em]">Super<span class="text-neutral-500">Shoes</span></span>
+            </a>
+        </div>
+
+        <div class="px-3 py-4">
+            <p class="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-neutral-500">Управление</p>
+            <nav class="space-y-1">
+                <a asp-controller="Admin" asp-action="Index" class="@Active("Index")">
+                    <svg class="icon icon-sm"><use href="#i-chart"></use></svg> Обзор
+                </a>
+                <a asp-controller="Admin" asp-action="Orders" class="@Active("Orders", "OrderDetails", "OrderEdit", "OrderCreate")">
+                    <svg class="icon icon-sm"><use href="#i-clipboard"></use></svg> Заказы
+                </a>
+                <a asp-controller="Admin" asp-action="Stock" class="@Active("Stock", "StockEdit")">
+                    <svg class="icon icon-sm"><use href="#i-package"></use></svg> Остатки
+                </a>
+                @if (isAdmin)
+                {
+                    <a asp-controller="Admin" asp-action="Products" class="@Active("Products", "ProductCreate", "ProductEdit")">
+                        <svg class="icon icon-sm"><use href="#i-package"></use></svg> Товары
+                    </a>
+                }
+            </nav>
+        </div>
+
+        <div class="mt-auto border-t border-white/10 p-3">
+            <a asp-controller="Home" asp-action="Index" class="admin-nav-link">
+                <svg class="icon icon-sm"><use href="#i-store"></use></svg> Открыть магазин
+            </a>
+            <div class="mt-2 rounded-lg bg-white/5 p-3">
+                <p class="truncate text-[12px] font-semibold">@User.GetFullName()</p>
+                <p class="mt-0.5 text-[10px] text-neutral-400">@User.GetRoleName()</p>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="mt-2">
+                    <button type="submit" class="flex items-center gap-1.5 text-[11px] font-medium text-neutral-400 transition hover:text-white">
+                        <svg class="icon icon-sm"><use href="#i-logout"></use></svg> Выйти
+                    </button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <div class="lg:pl-[248px]">
+        <header class="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+            <div class="flex h-16 items-center gap-3 px-4 md:px-6">
+                <details class="relative lg:hidden">
+                    <summary class="grid h-10 w-10 cursor-pointer list-none place-items-center rounded-lg border border-line">
+                        <svg class="icon"><use href="#i-menu"></use></svg>
+                    </summary>
+                    <div class="absolute left-0 top-12 w-60 rounded-xl border border-line bg-white p-2 shadow-xl">
+                        <a asp-controller="Admin" asp-action="Index" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-surface"><svg class="icon icon-sm"><use href="#i-chart"></use></svg> Обзор</a>
+                        <a asp-controller="Admin" asp-action="Orders" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-surface"><svg class="icon icon-sm"><use href="#i-clipboard"></use></svg> Заказы</a>
+                        <a asp-controller="Admin" asp-action="Stock" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-surface"><svg class="icon icon-sm"><use href="#i-package"></use></svg> Остатки</a>
+                        @if (isAdmin)
+                        {
+                            <a asp-controller="Admin" asp-action="Products" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-surface"><svg class="icon icon-sm"><use href="#i-package"></use></svg> Товары</a>
+                        }
+                        <div class="my-1 border-t border-line-soft"></div>
+                        <a asp-controller="Home" asp-action="Index" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-surface"><svg class="icon icon-sm"><use href="#i-store"></use></svg> В магазин</a>
+                    </div>
+                </details>
+
+                <div class="min-w-0">
+                    <p class="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-ink">SuperShoes / Админ-панель</p>
+                    <h1 class="truncate text-[15px] font-bold">@ViewData["Title"]</h1>
+                </div>
+
+                <div class="ml-auto flex items-center gap-2">
+                    <span class="hidden text-right sm:block">
+                        <span class="block text-[12px] font-semibold">@User.GetFullName()</span>
+                        <span class="block text-[10px] text-muted-ink">@User.GetRoleName()</span>
+                    </span>
+                    <span class="grid h-9 w-9 place-items-center rounded-full bg-surface">
+                        <svg class="icon icon-sm"><use href="#i-user"></use></svg>
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-4 md:p-6">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

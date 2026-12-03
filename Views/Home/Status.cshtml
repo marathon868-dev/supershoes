@@ -1,0 +1,20 @@
+@model ErrorViewModel
+@{
+    var isNotFound = Model.StatusCode == 404;
+    var title = isNotFound ? "Страница не найдена" : "Ошибка " + Model.StatusCode;
+    var message = isNotFound
+        ? "Похоже, страница переехала или ссылка устарела. Загляните в каталог — там точно есть что выбрать."
+        : "Запрос не удалось выполнить. Попробуйте ещё раз или вернитесь в каталог.";
+}
+<div class="wrap py-20">
+    <div class="mx-auto flex max-w-xl flex-col items-center text-center">
+        <span class="grid h-16 w-16 place-items-center rounded-full bg-surface text-ink"><svg class="icon icon-lg"><use href="#i-search"></use></svg></span>
+        <p class="mt-5 text-[52px] font-black leading-none tracking-[-0.05em]">@Model.StatusCode</p>
+        <h1 class="mt-2 text-2xl font-black tracking-[-0.02em]">@title</h1>
+        <p class="mt-2 text-sm leading-6 text-muted-ink">@message</p>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-sm">В каталог</a>
+            <a href="javascript:history.back()" class="btn btn-secondary btn-sm">Назад</a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,74 @@
+@model User
+@{
+    var initial = string.IsNullOrWhiteSpace(Model.FullName) ? "S" : Model.FullName[..1].ToUpperInvariant();
+}
+<div class="wrap pt-6">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a asp-controller="Home" asp-action="Index">Главная</a>
+        <svg class="icon icon-sm text-neutral-300"><use href="#i-chevron-right"></use></svg>
+        <span class="text-ink">Профиль</span>
+    </nav>
+
+    <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <h1 class="text-[30px] font-black tracking-[-0.03em] md:text-[38px]">Профиль</h1>
+            <p class="mt-1 text-[13px] text-muted-ink">Данные аккаунта и быстрые действия.</p>
+        </div>
+        @if (User.IsStaff())
+        {
+            <a asp-controller="Admin" asp-action="Index" class="btn btn-secondary btn-sm">
+                <svg class="icon icon-sm"><use href="#i-chart"></use></svg> Панель управления
+            </a>
+        }
+    </div>
+
+    <div class="mt-7 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <section class="rounded-xl border border-line bg-white p-5 md:p-6">
+            <div class="flex flex-wrap items-center gap-4">
+                <span class="grid h-16 w-16 place-items-center rounded-full bg-ink text-xl font-black text-white">@initial</span>
+                <div>
+                    <h2 class="text-xl font-bold">@Model.FullName</h2>
+                    <p class="mt-0.5 text-[12px] text-muted-ink">Логин: @Model.Login · @Model.Role.Name</p>
+                </div>
+            </div>
+
+            <dl class="mt-6 grid gap-4 border-t border-line-soft pt-5 sm:grid-cols-2">
+                <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-ink">E-mail</dt>
+                    <dd class="mt-1 text-sm font-medium">@(string.IsNullOrWhiteSpace(Model.Email) ? "Не указан" : Model.Email)</dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-ink">Телефон</dt>
+                    <dd class="mt-1 text-sm font-medium">@(string.IsNullOrWhiteSpace(Model.Phone) ? "Не указан" : Model.Phone)</dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-ink">Роль</dt>
+                    <dd class="mt-1"><span class="badge badge-neutral">@Model.Role.Name</span></dd>
+                </div>
+                <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-ink">В системе с</dt>
+                    <dd class="mt-1 text-sm font-medium">@Model.CreatedAt.ToDay()</dd>
+                </div>
+            </dl>
+        </section>
+
+        <aside class="space-y-3">
+            <a asp-controller="Account" asp-action="Orders" class="flex items-center gap-3 rounded-xl border border-line bg-white p-4 transition hover:border-ink">
+                <span class="grid h-10 w-10 place-items-center rounded-full bg-surface"><svg class="icon"><use href="#i-package"></use></svg></span>
+                <span class="flex-1"><span class="block text-sm font-semibold">Мои заказы</span><span class="block text-[11px] text-muted-ink">История и статусы</span></span>
+                <svg class="icon icon-sm text-muted-ink"><use href="#i-chevron-right"></use></svg>
+            </a>
+            <a asp-controller="Cart" asp-action="Index" class="flex items-center gap-3 rounded-xl border border-line bg-white p-4 transition hover:border-ink">
+                <span class="grid h-10 w-10 place-items-center rounded-full bg-surface"><svg class="icon"><use href="#i-cart"></use></svg></span>
+                <span class="flex-1"><span class="block text-sm font-semibold">Корзина</span><span class="block text-[11px] text-muted-ink">Товары к оформлению</span></span>
+                <svg class="icon icon-sm text-muted-ink"><use href="#i-chevron-right"></use></svg>
+            </a>
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit" class="flex w-full items-center gap-3 rounded-xl border border-line bg-white p-4 text-left transition hover:border-red-200 hover:bg-red-50">
+                    <span class="grid h-10 w-10 place-items-center rounded-full bg-surface text-sale-dark"><svg class="icon"><use href="#i-logout"></use></svg></span>
+                    <span class="flex-1"><span class="block text-sm font-semibold text-sale-dark">Выйти</span><span class="block text-[11px] text-muted-ink">Завершить сеанс</span></span>
+                </button>
+            </form>
+        </aside>
+    </div>
+</div>

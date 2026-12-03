@@ -1,0 +1,135 @@
+@model AdminDashboardViewModel
+@{
+    Layout = "_AdminLayout";
+    var isAdmin = User.IsInRole("admin");
+}
+<div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-ink">Сводка</p>
+        <h2 class="mt-1 text-2xl font-black tracking-[-0.02em]">Добро пожаловать, @User.GetFullName().Split(' ').FirstOrDefault()</h2>
+    </div>
+    <div class="flex flex-wrap gap-2">
+        <a asp-controller="Admin" asp-action="OrderCreate" class="btn btn-primary btn-sm">
+            <svg class="icon icon-sm"><use href="#i-plus"></use></svg> Новый заказ
+        </a>
+        @if (isAdmin)
+        {
+            <a asp-controller="Admin" asp-action="ProductCreate" class="btn btn-secondary btn-sm">
+                <svg class="icon icon-sm"><use href="#i-plus"></use></svg> Добавить товар
+            </a>
+        }
+    </div>
+</div>
+
+<div class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="stat-card">
+        <p class="stat-label">Выручка</p>
+        <p class="stat-value">@Model.Revenue.ToRub()</p>
+        <p class="mt-2 text-[11px] text-muted-ink">Без отменённых заказов</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label">Заказы</p>
+        <p class="stat-value">@Model.OrderCount</p>
+        <p class="mt-2 flex items-center gap-1.5 text-[11px] text-muted-ink">
+            <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span> Новых: @Model.NewOrderCount
+        </p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label">Товары</p>
+        <p class="stat-value">@Model.ProductCount</p>
+        <p class="mt-2 text-[11px] text-muted-ink">Активных: @Model.ActiveProductCount · категорий: @Model.CategoryCount</p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-label">Покупатели</p>
+        <p class="stat-value">@Model.UserCount</p>
+        <p class="mt-2 text-[11px] text-muted-ink">Брендов: @Model.BrandCount</p>
+    </div>
+</div>
+
+<div class="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+    <section class="overflow-hidden rounded-xl border border-line bg-white">
+        <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+            <div>
+                <h2 class="text-sm font-bold">Последние заказы</h2>
+                <p class="text-[11px] text-muted-ink">Свежие заказы из PostgreSQL</p>
+            </div>
+            <a asp-controller="Admin" asp-action="Orders" class="link-quiet inline-flex items-center gap-1">Все заказы <svg class="icon icon-sm"><use href="#i-arrow-right"></use></svg></a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="table-ss min-w-[640px]">
+                <thead>
+                    <tr><th>Заказ</th><th>Покупатель</th><th>Дата</th><th>Сумма</th><th>Статус</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.RecentOrders)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="Admin" asp-action="OrderDetails" asp-route-id="@order.Id" class="font-semibold hover:opacity-70">@order.OrderNumber</a>
+                                <p class="text-[11px] text-muted-ink">@order.Items.Sum(i => i.Quantity) @Formatting.Plural(order.Items.Sum(i => i.Quantity), "позиция", "позиции", "позиций")</p>
+                            </td>
+                            <td>
+                                <p class="text-[13px] font-medium">@order.CustomerName</p>
+                                <p class="text-[11px] text-muted-ink">@order.Phone</p>
+                            </td>
+                            <td class="text-[12px] text-muted-ink">@order.CreatedAt.ToDay()</td>
+                            <td class="font-semibold">@order.Total.ToRub()</td>
+                            <td><span class="status-pill @order.Status.ToCssClass()">@order.Status.ToRussian()</span></td>
+                        </tr>
+                    }
+                    @if (Model.RecentOrders.Count == 0)
+                    {
+                        <tr><td colspan="5" class="py-8 text-center text-muted-ink">Заказов пока нет</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="rounded-xl border border-line bg-white">
+        <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+            <div>
+                <h2 class="text-sm font-bold">Низкие остатки</h2>
+                <p class="text-[11px] text-muted-ink">3 пары и меньше</p>
+            </div>
+            <a asp-controller="Admin" asp-action="Stock" asp-route-low="true" class="link-quiet inline-flex items-center gap-1">Все <svg class="icon icon-sm"><use href="#i-arrow-right"></use></svg></a>
+        </div>
+        <div class="divide-y divide-line-soft">
+            @foreach (var card in Model.LowStockProducts)
+            {
+                <div class="flex items-center gap-3 px-5 py-3.5">
+                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-surface p-1">
+                        <img src="@card.Product.ImagePath" alt="@card.Product.Name" class="h-full w-full object-contain" loading="lazy" />
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate text-[12px] font-semibold">@card.Product.Name</p>
+                        <p class="text-[10px] text-muted-ink">@card.Product.Sku · @card.Product.Brand.Name</p>
+                    </div>
+                    <span class="badge @(card.TotalStock == 0 ? "badge-danger" : "badge-warning")">@card.TotalStock шт.</span>
+                    <a asp-controller="Admin" asp-action="StockEdit" asp-route-id="@card.Product.Id" class="grid h-8 w-8 place-items-center rounded-full text-muted-ink hover:bg-surface hover:text-ink" aria-label="Изменить остатки">
+                        <svg class="icon icon-sm"><use href="#i-edit"></use></svg>
+                    </a>
+                </div>
+            }
+            @if (Model.LowStockProducts.Count == 0)
+            {
+                <p class="px-5 py-8 text-center text-[12px] text-muted-ink">Все товары в наличии</p>
+            }
+        </div>
+    </section>
+</div>
+
+<div class="mt-5 grid gap-3 sm:grid-cols-3">
+    <a asp-controller="Admin" asp-action="Orders" asp-route-status="New" class="flex items-center gap-3 rounded-xl border border-line bg-white p-4 transition hover:border-ink">
+        <span class="grid h-10 w-10 place-items-center rounded-full bg-blue-50 text-blue-600"><svg class="icon"><use href="#i-clipboard"></use></svg></span>
+        <span><span class="block text-[13px] font-semibold">Новые заказы</span><span class="block text-[11px] text-muted-ink">@Model.NewOrderCount ждут обработки</span></span>
+    </a>
+    <a asp-controller="Admin" asp-action="Stock" class="flex items-center gap-3 rounded-xl border border-line bg-white p-4 transition hover:border-ink">
+        <span class="grid h-10 w-10 place-items-center rounded-full bg-amber-50 text-amber-700"><svg class="icon"><use href="#i-package"></use></svg></span>
+        <span><span class="block text-[13px] font-semibold">Остатки</span><span class="block text-[11px] text-muted-ink">Корректировка по размерам</span></span>
+    </a>
+    <a asp-controller="Home" asp-action="Index" class="flex items-center gap-3 rounded-xl border border-line bg-white p-4 transition hover:border-ink">
+        <span class="grid h-10 w-10 place-items-center rounded-full bg-surface text-ink"><svg class="icon"><use href="#i-store"></use></svg></span>
+        <span><span class="block text-[13px] font-semibold">Витрина</span><span class="block text-[11px] text-muted-ink">Открыть сайт магазина</span></span>
+    </a>
+</div>

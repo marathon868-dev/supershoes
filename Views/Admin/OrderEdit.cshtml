@@ -1,0 +1,111 @@
+@model AdminOrderEditViewModel
+@{
+    Layout = "_AdminLayout";
+    var order = ViewData["Order"] as Order;
+}
+<div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+        <a asp-controller="Admin" asp-action="OrderDetails" asp-route-id="@Model.Id" class="link-quiet inline-flex items-center gap-1.5">
+            <svg class="icon icon-sm"><use href="#i-chevron-left"></use></svg> К заказу @Model.OrderNumber
+        </a>
+        <h2 class="mt-2 text-2xl font-black tracking-[-0.02em]">Редактирование заказа</h2>
+        <p class="mt-1 text-[12px] text-muted-ink">Измените контактные данные или статус. Позиции заказа фиксируются при оформлении.</p>
+    </div>
+</div>
+
+<form asp-controller="Admin" asp-action="OrderEdit" method="post" class="mt-5">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="OrderNumber" />
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert-error mb-4">
+            <svg class="icon icon-sm mt-0.5"><use href="#i-alert"></use></svg>
+            <div>
+                <p class="font-semibold">Проверьте поля формы</p>
+                <div asp-validation-summary="ModelOnly" class="mt-1 text-[12px]"></div>
+            </div>
+        </div>
+    }
+
+    <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+        <section class="rounded-xl border border-line bg-white p-5">
+            <h3 class="text-sm font-bold">Данные получателя</h3>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                    <label asp-for="CustomerName" class="field-label"></label>
+                    <input asp-for="CustomerName" class="input" placeholder="Иван Петров" />
+                    <span asp-validation-for="CustomerName" class="field-error"></span>
+                </div>
+                <div>
+                    <label asp-for="Phone" class="field-label"></label>
+                    <input asp-for="Phone" class="input" inputmode="tel" placeholder="+7 900 000-00-00" />
+                    <span asp-validation-for="Phone" class="field-error"></span>
+                </div>
+                <div>
+                    <label asp-for="Email" class="field-label"></label>
+                    <input asp-for="Email" type="email" class="input" placeholder="mail@example.com" />
+                    <span asp-validation-for="Email" class="field-error"></span>
+                </div>
+                <div class="sm:col-span-2">
+                    <label asp-for="Address" class="field-label"></label>
+                    <input asp-for="Address" class="input" placeholder="Город, улица, дом, квартира" />
+                    <span asp-validation-for="Address" class="field-error"></span>
+                </div>
+                <div class="sm:col-span-2">
+                    <label asp-for="Comment" class="field-label"></label>
+                    <textarea asp-for="Comment" class="textarea" rows="3" placeholder="Комментарий к доставке"></textarea>
+                    <span asp-validation-for="Comment" class="field-error"></span>
+                </div>
+            </div>
+        </section>
+
+        <div class="space-y-5">
+            <section class="rounded-xl border border-line bg-white p-5">
+                <h3 class="text-sm font-bold">Статус</h3>
+                <div class="mt-4">
+                    <label asp-for="Status" class="field-label"></label>
+                    <select asp-for="Status" asp-items="Html.GetEnumSelectList<OrderStatus>()" class="select"></select>
+                    <span asp-validation-for="Status" class="field-error"></span>
+                </div>
+                <p class="field-hint">Отмена возвращает товар на склад, возврат в работу — снова списывает остаток.</p>
+            </section>
+
+            @if (order is not null)
+            {
+                <section class="overflow-hidden rounded-xl border border-line bg-white">
+                    <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+                        <h3 class="text-sm font-bold">Позиции</h3>
+                        <span class="text-[11px] text-muted-ink">@order.Items.Sum(i => i.Quantity) шт.</span>
+                    </div>
+                    <div class="divide-y divide-line-soft">
+                        @foreach (var item in order.Items)
+                        {
+                            <div class="flex items-center gap-3 px-5 py-3">
+                                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-surface p-1">
+                                    <img src="@item.Product.ImagePath" alt="@item.Product.Name" class="h-full w-full object-contain" loading="lazy" />
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="truncate text-[12px] font-semibold">@item.Product.Name</p>
+                                    <p class="text-[10px] text-muted-ink">@item.Size EU · @item.Quantity шт.</p>
+                                </div>
+                                <span class="text-[12px] font-semibold">@item.LineTotal.ToRub()</span>
+                            </div>
+                        }
+                    </div>
+                    <div class="flex items-center justify-between border-t border-line px-5 py-3 text-sm">
+                        <span class="font-semibold">Итого</span>
+                        <span class="font-black">@order.Total.ToRub()</span>
+                    </div>
+                </section>
+            }
+        </div>
+    </div>
+
+    <div class="mt-5 flex flex-wrap items-center justify-end gap-2 rounded-xl border border-line bg-white p-4">
+        <a asp-controller="Admin" asp-action="OrderDetails" asp-route-id="@Model.Id" class="btn btn-secondary btn-sm">Отмена</a>
+        <button type="submit" class="btn btn-primary btn-sm">
+            <svg class="icon icon-sm"><use href="#i-check"></use></svg> Сохранить изменения
+        </button>
+    </div>
+</form>

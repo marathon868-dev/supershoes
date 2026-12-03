@@ -1,0 +1,48 @@
+@model ProductCardViewModel
+@{
+    var p = Model.Product;
+    var lowStockClass = Model.IsLowStock && Model.TotalStock > 0 ? "ring-1 ring-red-100" : "";
+}
+<article class="product-card group @lowStockClass">
+    <a asp-controller="Product" asp-action="Details" asp-route-id="@p.Id" class="block">
+        <div class="product-media">
+            @if (Model.HasDiscount)
+            {
+                <span class="badge badge-sale absolute left-3 top-3 z-10">−@(Model.DiscountPercent)%</span>
+            }
+            else if (Model.IsNew)
+            {
+                <span class="badge badge-neutral absolute left-3 top-3 z-10">Новинка</span>
+            }
+            <img src="@p.ImagePath" alt="@p.Name" loading="lazy" />
+        </div>
+    </a>
+    <div class="flex flex-1 flex-col px-1.5 pb-1.5">
+        <p class="product-brand">@p.Brand.Name</p>
+        <a asp-controller="Product" asp-action="Details" asp-route-id="@p.Id" class="product-name">@p.Name</a>
+        <div class="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <span class="product-price @(Model.IsLowStock && !Model.HasDiscount ? "text-sale-dark" : "")">@Model.FinalPrice.ToRub()</span>
+            @if (Model.HasDiscount)
+            {
+                <span class="product-price-old">@p.Price.ToRub()</span>
+            }
+        </div>
+        <div class="mt-auto flex items-center justify-between gap-2 pt-2 text-[11px]">
+            <span class="truncate text-muted-ink">@Model.SizesLabel</span>
+            @if (Model.TotalStock == 0)
+            {
+                <span class="shrink-0 font-semibold text-muted-ink">Нет в наличии</span>
+            }
+            else if (Model.IsLowStock)
+            {
+                <span class="flex shrink-0 items-center gap-1 font-semibold text-sale-dark">
+                    <span class="h-1.5 w-1.5 rounded-full bg-sale"></span> Осталось @Model.TotalStock
+                </span>
+            }
+            else
+            {
+                <span class="shrink-0 text-emerald-600">В наличии</span>
+            }
+        </div>
+    </div>
+</article>

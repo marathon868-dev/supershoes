@@ -1,0 +1,11 @@
+<div class="wrap py-16">
+    <div class="mx-auto flex max-w-lg flex-col items-center rounded-2xl border border-line bg-white px-6 py-14 text-center">
+        <span class="grid h-16 w-16 place-items-center rounded-full bg-red-50 text-sale-dark"><svg class="icon icon-lg"><use href="#i-shield"></use></svg></span>
+        <h1 class="mt-5 text-2xl font-black tracking-[-0.02em]">Доступ ограничен</h1>
+        <p class="mt-2 text-sm leading-6 text-muted-ink">Для этого раздела нужны права администратора или менеджера. Войдите под подходящей учётной записью.</p>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+            <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-sm">Войти</a>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-secondary btn-sm">На главную</a>
+        </div>
+    </div>
+</div>

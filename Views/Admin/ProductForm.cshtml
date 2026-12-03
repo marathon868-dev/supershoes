@@ -1,0 +1,130 @@
+@model AdminProductFormViewModel
+@{
+    Layout = "_AdminLayout";
+    var isEdit = Model.Id > 0;
+    var action = isEdit ? "ProductEdit" : "ProductCreate";
+}
+<div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+        <a asp-controller="Admin" asp-action="Products" class="link-quiet inline-flex items-center gap-1.5">
+            <svg class="icon icon-sm"><use href="#i-chevron-left"></use></svg> К списку товаров
+        </a>
+        <h2 class="mt-2 text-2xl font-black tracking-[-0.02em]">@(isEdit ? "Редактирование товара" : "Новый товар")</h2>
+        <p class="mt-1 text-[12px] text-muted-ink">@(isEdit ? Model.Sku : "Заполните карточку и остатки по размерам")</p>
+    </div>
+</div>
+
+<form asp-controller="Admin" asp-action="@action" method="post" class="mt-5">
+    <input type="hidden" asp-for="Id" />
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert-error mb-4">
+            <svg class="icon icon-sm mt-0.5"><use href="#i-alert"></use></svg>
+            <div>
+                <p class="font-semibold">Проверьте поля формы</p>
+                <div asp-validation-summary="ModelOnly" class="mt-1 text-[12px]"></div>
+            </div>
+        </div>
+    }
+
+    <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <section class="rounded-xl border border-line bg-white p-5">
+            <h3 class="text-sm font-bold">Основная информация</h3>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                    <label asp-for="Name" class="field-label"></label>
+                    <input asp-for="Name" class="input" placeholder="Например, Nike Air Max 270" />
+                    <span asp-validation-for="Name" class="field-error"></span>
+                </div>
+                <div>
+                    <label asp-for="Sku" class="field-label"></label>
+                    <input asp-for="Sku" class="input" placeholder="SS-NK-270" style="text-transform: uppercase" />
+                    <span asp-validation-for="Sku" class="field-error"></span>
+                </div>
+                <div>
+                    <label asp-for="Price" class="field-label"></label>
+                    <input asp-for="Price" class="input" type="number" min="0.01" max="1000000" step="0.01" inputmode="decimal" data-decimal />
+                    <span asp-validation-for="Price" class="field-error"></span>
+                </div>
+                <div>
+                    <label asp-for="BrandId" class="field-label"></label>
+                    <select asp-for="BrandId" asp-items="ViewBag.Brands" class="select"></select>
+                    <span asp-validation-for="BrandId" class="field-error"></span>
+                </div>
+                <div>
+                    <label asp-for="CategoryId" class="field-label"></label>
+                    <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="select"></select>
+                    <span asp-validation-for="CategoryId" class="field-error"></span>
+                </div>
+                <div class="sm:col-span-2">
+                    <label asp-for="Color" class="field-label"></label>
+                    <input asp-for="Color" class="input" placeholder="Белый / Чёрный" />
+                    <span asp-validation-for="Color" class="field-error"></span>
+                </div>
+                <div class="sm:col-span-2">
+                    <label asp-for="Description" class="field-label"></label>
+                    <textarea asp-for="Description" class="textarea" rows="5" placeholder="Коротко опишите модель, амортизацию и назначение"></textarea>
+                    <span asp-validation-for="Description" class="field-error"></span>
+                </div>
+            </div>
+        </section>
+
+        <div class="space-y-5">
+            <section class="rounded-xl border border-line bg-white p-5">
+                <h3 class="text-sm font-bold">Изображение</h3>
+                <div class="mt-3 flex aspect-[4/3] items-center justify-center rounded-lg bg-surface p-4">
+                    <img id="imagePreview" src="@Model.ImagePath" alt="Предпросмотр" class="h-full w-full object-contain" />
+                </div>
+                <label asp-for="ImagePath" class="field-label mt-4">Файл из wwwroot/images/products</label>
+                <select asp-for="ImagePath" asp-items="ViewBag.Images" class="select"></select>
+                <span asp-validation-for="ImagePath" class="field-error"></span>
+                <label class="mt-4 flex cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2.5 text-[13px] font-medium">
+                    <input asp-for="IsActive" class="h-4 w-4 rounded accent-black" />
+                    Показывать товар в каталоге
+                </label>
+            </section>
+
+            <section class="rounded-xl border border-line bg-white p-5">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-sm font-bold">Остатки по размерам</h3>
+                        <p class="mt-0.5 text-[11px] text-muted-ink">0 — размер скрыт из продажи</p>
+                    </div>
+                    <svg class="icon text-muted-ink"><use href="#i-ruler"></use></svg>
+                </div>
+                <div class="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-5 xl:grid-cols-4">
+                    @for (var i = 0; i < Model.Variants.Count; i++)
+                    {
+                        <label class="rounded-lg border border-line px-1.5 py-2 text-center">
+                            <span class="block text-[11px] font-semibold text-muted-ink">@Model.Variants[i].Size EU</span>
+                            <input type="hidden" asp-for="Variants[i].Size" />
+                            <input asp-for="Variants[i].Stock" type="number" min="0" max="100000" inputmode="numeric" data-numeric class="mt-1 h-8 w-full rounded border border-line text-center text-[12px] font-semibold outline-none focus:border-ink" />
+                        </label>
+                    }
+                </div>
+                <span asp-validation-for="Variants" class="field-error"></span>
+            </section>
+        </div>
+    </div>
+
+    <div class="mt-5 flex flex-wrap items-center justify-end gap-2 rounded-xl border border-line bg-white p-4">
+        <a asp-controller="Admin" asp-action="Products" class="btn btn-secondary btn-sm">Отмена</a>
+        <button type="submit" class="btn btn-primary btn-sm">
+            <svg class="icon icon-sm"><use href="#i-check"></use></svg>
+            @(isEdit ? "Сохранить изменения" : "Добавить товар")
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        (() => {
+            const select = document.getElementById("ImagePath");
+            const preview = document.getElementById("imagePreview");
+            select?.addEventListener("change", () => {
+                if (preview) preview.src = select.value;
+            });
+        })();
+    </script>
+}

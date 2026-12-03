@@ -1,0 +1,9 @@
+OrderNumber,UserLogin,CustomerName,Phone,Email,Address,Comment,Status,CreatedAt
+SS-1001,anna,Смирнова Анна Дмитриевна,+7 900 333-44-55,anna@example.com,"Москва, ул. Тверская, 18, кв. 24",,Completed,prev:7
+SS-1002,ivan,Петров Иван Алексеевич,+7 900 444-55-66,ivan@example.com,"Санкт-Петербург, Невский пр-т, 92, кв. 11",Позвонить за час до доставки,Completed,prev:11
+SS-1003,anna,Смирнова Анна Дмитриевна,+7 900 333-44-55,anna@example.com,"Москва, Ленинский пр-т, 45, кв. 8",,Processing,prev:16
+SS-1004,ivan,Петров Иван Алексеевич,+7 900 444-55-66,ivan@example.com,"Санкт-Петербург, ул. Рубинштейна, 15, кв. 3",,Completed,prev:20
+SS-1005,anna,Смирнова Анна Дмитриевна,+7 900 333-44-55,anna@example.com,"Москва, ул. Арбат, 31, кв. 19",,Completed,prev:24
+SS-1006,ivan,Петров Иван Алексеевич,+7 900 444-55-66,ivan@example.com,"Санкт-Петербург, наб. реки Фонтанки, 60, кв. 5",,New,cur:2
+SS-1007,anna,Смирнова Анна Дмитриевна,+7 900 333-44-55,anna@example.com,"Москва, ул. Пятницкая, 12, кв. 7",Отменил клиент,Cancelled,cur:3
+SS-1008,ivan,Петров Иван Алексеевич,+7 900 444-55-66,ivan@example.com,"Санкт-Петербург, Московский пр-т, 150, кв. 42",,Completed,prev:26

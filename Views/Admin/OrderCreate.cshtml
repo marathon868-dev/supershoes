@@ -1,0 +1,191 @@
+@model AdminOrderCreateViewModel
+@{
+    Layout = "_AdminLayout";
+    var users = Model.Users ?? new List<User>();
+    var products = Model.Products ?? new List<Product>();
+    var productJson = System.Text.Json.JsonSerializer.Serialize(
+        products.Select(p => new
+        {
+            id = p.Id,
+            variants = p.Variants.Where(v => v.Stock > 0).OrderBy(v => v.Size).Select(v => new { size = v.Size, stock = v.Stock })
+        }),
+        new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase });
+}
+<div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+        <a asp-controller="Admin" asp-action="Orders" class="link-quiet inline-flex items-center gap-1.5">
+            <svg class="icon icon-sm"><use href="#i-chevron-left"></use></svg> К списку заказов
+        </a>
+        <h2 class="mt-2 text-2xl font-black tracking-[-0.02em]">Новый заказ</h2>
+        <p class="mt-1 text-[12px] text-muted-ink">Создание заказа вручную. Остатки спишутся автоматически.</p>
+    </div>
+</div>
+
+<form asp-controller="Admin" asp-action="OrderCreate" method="post" class="mt-5">
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert-error mb-4">
+            <svg class="icon icon-sm mt-0.5"><use href="#i-alert"></use></svg>
+            <div>
+                <p class="font-semibold">Проверьте поля формы</p>
+                <div asp-validation-summary="ModelOnly" class="mt-1 text-[12px]"></div>
+            </div>
+        </div>
+    }
+
+    <div class="grid items-start gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+        <div class="space-y-5">
+            <section class="rounded-xl border border-line bg-white p-5">
+                <h3 class="text-sm font-bold">Покупатель</h3>
+                <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div class="sm:col-span-2">
+                        <label asp-for="UserId" class="field-label">Аккаунт покупателя</label>
+                        <select asp-for="UserId" id="UserId" class="select">
+                            <option value="0">Выберите покупателя</option>
+                            @foreach (var user in users)
+                            {
+                                <option value="@user.Id"
+                                        data-fullname="@user.FullName"
+                                        data-phone="@user.Phone"
+                                        data-email="@user.Email"
+                                        selected="@(user.Id == Model.UserId)">
+                                    @user.FullName · @user.Login
+                                </option>
+                            }
+                        </select>
+                        <span asp-validation-for="UserId" class="field-error"></span>
+                        <p class="field-hint">При выборе покупателя имя, телефон и e-mail подставятся автоматически.</p>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label asp-for="CustomerName" class="field-label"></label>
+                        <input asp-for="CustomerName" id="CustomerName" class="input" placeholder="Иван Петров" />
+                        <span asp-validation-for="CustomerName" class="field-error"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Phone" class="field-label"></label>
+                        <input asp-for="Phone" id="Phone" class="input" inputmode="tel" placeholder="+7 900 000-00-00" />
+                        <span asp-validation-for="Phone" class="field-error"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Email" class="field-label"></label>
+                        <input asp-for="Email" id="Email" type="email" class="input" placeholder="mail@example.com" />
+                        <span asp-validation-for="Email" class="field-error"></span>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label asp-for="Address" class="field-label"></label>
+                        <input asp-for="Address" class="input" placeholder="Город, улица, дом, квартира" />
+                        <span asp-validation-for="Address" class="field-error"></span>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label asp-for="Comment" class="field-label"></label>
+                        <textarea asp-for="Comment" class="textarea" rows="2" placeholder="Комментарий к доставке"></textarea>
+                        <span asp-validation-for="Comment" class="field-error"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="rounded-xl border border-line bg-white">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+                    <div>
+                        <h3 class="text-sm font-bold">Позиции заказа</h3>
+                        <p class="mt-0.5 text-[11px] text-muted-ink">Товар, размер и количество</p>
+                    </div>
+                    <button type="button" id="addOrderItem" class="btn btn-secondary btn-sm">
+                        <svg class="icon icon-sm"><use href="#i-plus"></use></svg> Добавить позицию
+                    </button>
+                </div>
+                <div id="orderItems" class="divide-y divide-line-soft">
+                    @for (var i = 0; i < Model.Items.Count; i++)
+                    {
+                        var selectedProduct = products.FirstOrDefault(p => p.Id == Model.Items[i].ProductId);
+                        var sizes = selectedProduct?.Variants.Where(v => v.Stock > 0).OrderBy(v => v.Size).ToList() ?? new List<ProductVariant>();
+                        <div class="order-row flex flex-wrap items-end gap-3 px-5 py-4" data-order-row>
+                            <span class="mb-2 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-surface text-[11px] font-bold text-muted-ink" data-row-number>@(i + 1)</span>
+                            <div class="min-w-[180px] flex-1">
+                                <label class="field-label" for="Items_@(i)__ProductId">Товар</label>
+                                <select name="Items[@i].ProductId" id="Items_@(i)__ProductId" class="select" data-field="ProductId">
+                                    <option value="0">Выберите товар</option>
+                                    @foreach (var product in products)
+                                    {
+                                        <option value="@product.Id" selected="@(product.Id == Model.Items[i].ProductId)">@product.Name · @product.Sku</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="w-28">
+                                <label class="field-label" for="Items_@(i)__Size">Размер</label>
+                                <select name="Items[@i].Size" id="Items_@(i)__Size" class="select" data-field="Size">
+                                    @if (sizes.Count == 0)
+                                    {
+                                        <option value="">Нет размеров</option>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var variant in sizes)
+                                        {
+                                            <option value="@variant.Size" selected="@(variant.Size == Model.Items[i].Size)">@variant.Size · @variant.Stock шт.</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="w-24">
+                                <label class="field-label" for="Items_@(i)__Quantity">Кол-во</label>
+                                <input name="Items[@i].Quantity" id="Items_@(i)__Quantity" value="@Model.Items[i].Quantity" type="number" min="1" max="999" inputmode="numeric" data-numeric class="input input-sm text-center" data-field="Quantity" />
+                            </div>
+                            <button type="button" class="grid h-10 w-10 place-items-center rounded-full text-muted-ink transition hover:bg-red-50 hover:text-sale-dark" data-remove-row aria-label="Удалить позицию">
+                                <svg class="icon icon-sm"><use href="#i-trash"></use></svg>
+                            </button>
+                        </div>
+                    }
+                </div>
+            </section>
+        </div>
+
+        <aside class="space-y-5">
+            <section class="rounded-xl border border-line bg-white p-5">
+                <h3 class="text-sm font-bold">Как это работает</h3>
+                <ul class="mt-3 space-y-2.5 text-[12px] leading-5 text-muted-ink">
+                    <li class="flex items-start gap-2"><svg class="icon icon-sm mt-0.5 text-ink"><use href="#i-check"></use></svg> Скидка 25% применится автоматически по правилам прошлого месяца.</li>
+                    <li class="flex items-start gap-2"><svg class="icon icon-sm mt-0.5 text-ink"><use href="#i-check"></use></svg> Остаток выбранного размера уменьшится после сохранения.</li>
+                    <li class="flex items-start gap-2"><svg class="icon icon-sm mt-0.5 text-ink"><use href="#i-check"></use></svg> Номер заказа и суммы рассчитываются на сервере.</li>
+                </ul>
+            </section>
+            <div class="rounded-xl border border-line bg-white p-4">
+                <a asp-controller="Admin" asp-action="Orders" class="btn btn-secondary btn-sm w-full">Отмена</a>
+                <button type="submit" class="btn btn-primary btn-sm mt-2 w-full">
+                    <svg class="icon icon-sm"><use href="#i-check"></use></svg> Создать заказ
+                </button>
+            </div>
+        </aside>
+    </div>
+</form>
+
+<script id="productData" type="application/json">@Html.Raw(productJson)</script>
+
+<template id="orderItemTemplate">
+    <div class="order-row flex flex-wrap items-end gap-3 px-5 py-4" data-order-row>
+        <span class="mb-2 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-surface text-[11px] font-bold text-muted-ink" data-row-number>1</span>
+        <div class="min-w-[180px] flex-1">
+            <label class="field-label">Товар</label>
+            <select class="select" data-field="ProductId">
+                <option value="0">Выберите товар</option>
+                @foreach (var product in products)
+                {
+                    <option value="@product.Id">@product.Name · @product.Sku</option>
+                }
+            </select>
+        </div>
+        <div class="w-28">
+            <label class="field-label">Размер</label>
+            <select class="select" data-field="Size">
+                <option value="">Нет размеров</option>
+            </select>
+        </div>
+        <div class="w-24">
+            <label class="field-label">Кол-во</label>
+            <input value="1" type="number" min="1" max="999" inputmode="numeric" data-numeric class="input input-sm text-center" data-field="Quantity" />
+        </div>
+        <button type="button" class="grid h-10 w-10 place-items-center rounded-full text-muted-ink transition hover:bg-red-50 hover:text-sale-dark" data-remove-row aria-label="Удалить позицию">
+            <svg class="icon icon-sm"><use href="#i-trash"></use></svg>
+        </button>
+    </div>
+</template>

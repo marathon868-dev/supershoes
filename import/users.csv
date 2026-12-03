@@ -1,0 +1,5 @@
+Login,FullName,Email,Phone,RoleCode
+admin,Сайфуллин Артём Ильдарович,admin@supershoes.ru,+7 900 111-22-33,admin
+manager,Ковалёва Мария Сергеевна,manager@supershoes.ru,+7 900 222-33-44,manager
+anna,Смирнова Анна Дмитриевна,anna@example.com,+7 900 333-44-55,customer
+ivan,Петров Иван Алексеевич,ivan@example.com,+7 900 444-55-66,customer

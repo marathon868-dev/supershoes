@@ -1,0 +1,72 @@
+@model AccountOrdersViewModel
+<div class="wrap pt-6">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a asp-controller="Home" asp-action="Index">Главная</a>
+        <svg class="icon icon-sm text-neutral-300"><use href="#i-chevron-right"></use></svg>
+        <span class="text-ink">Мои заказы</span>
+    </nav>
+
+    <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <h1 class="text-[30px] font-black tracking-[-0.03em] md:text-[38px]">Мои заказы</h1>
+            <p class="mt-1 text-[13px] text-muted-ink">@Model.Orders.Count @Formatting.Plural(Model.Orders.Count, "заказ", "заказа", "заказов")</p>
+        </div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary btn-sm">В каталог</a>
+    </div>
+
+    @if (Model.Orders.Count == 0)
+    {
+        <div class="mt-8 flex flex-col items-center justify-center rounded-2xl border border-line bg-surface px-6 py-20 text-center">
+            <span class="grid h-16 w-16 place-items-center rounded-full bg-white text-muted-ink"><svg class="icon icon-lg"><use href="#i-package"></use></svg></span>
+            <h2 class="mt-5 text-xl font-bold">Заказов пока нет</h2>
+            <p class="mt-2 max-w-sm text-sm text-muted-ink">Когда оформите первую покупку, заказ появится здесь.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary mt-6">Выбрать кроссовки</a>
+        </div>
+    }
+    else
+    {
+        <div class="mt-7 space-y-4">
+            @foreach (var order in Model.Orders)
+            {
+                <article class="overflow-hidden rounded-xl border border-line bg-white">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+                        <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+                            <div>
+                                <p class="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-ink">Заказ</p>
+                                <p class="text-sm font-bold">@order.OrderNumber</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-ink">Дата</p>
+                                <p class="text-[13px] font-medium">@order.CreatedAt.ToDay()</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-ink">Сумма</p>
+                                <p class="text-[13px] font-bold">@order.Total.ToRub()</p>
+                            </div>
+                        </div>
+                        <span class="status-pill @order.Status.ToCssClass()">@order.Status.ToRussian()</span>
+                    </div>
+                    <div class="divide-y divide-line-soft">
+                        @foreach (var item in order.Items)
+                        {
+                            <div class="flex items-center gap-4 px-5 py-3.5">
+                                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-surface p-1">
+                                    <img src="@item.Product.ImagePath" alt="@item.Product.Name" class="h-full w-full object-contain" loading="lazy" />
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="truncate text-[13px] font-semibold">@item.Product.Name</p>
+                                    <p class="text-[11px] text-muted-ink">Размер @item.Size EU · @item.Quantity шт.</p>
+                                </div>
+                                <p class="text-[13px] font-semibold">@item.LineTotal.ToRub()</p>
+                            </div>
+                        }
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3 text-[12px] text-muted-ink">
+                        <span class="flex items-center gap-1.5"><svg class="icon icon-sm"><use href="#i-map-pin"></use></svg> @order.Address</span>
+                        <a asp-controller="Product" asp-action="Details" asp-route-id="@order.Items.FirstOrDefault()?.ProductId" class="link-quiet font-semibold text-ink">Повторить просмотр</a>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>

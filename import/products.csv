@@ -1,0 +1,23 @@
+Sku,Name,BrandSlug,CategorySlug,Price,Color,ImagePath,Description,IsActive,CreatedDaysAgo
+SS-NK-270,Nike Air Max 270,nike,sneakers,14990,Вольт / Чёрный,/images/products/nike-air-max.png,"Городская модель с крупной воздушной подушкой Air Max в пятке. Мягкая амортизация и выразительный силуэт для повседневных образов.",true,120
+SS-NK-PEG41,Nike Air Zoom Pegasus 41,nike,running,16490,Серый / Вольт,/images/products/nike-air-zoom-pegasus.png,"Универсальные беговые кроссовки с отзывчивой пеной ReactX и двумя блоками Zoom Air. Подходят для ежедневных тренировок на асфальте.",true,20
+SS-NK-DOWN13,Nike Downshifter 13,nike,running,7990,Чёрный,/images/products/nike-downshifter.png,"Лёгкая беговая модель для начинающих. Дышащий верх из инженерной сетки и устойчивая подошва с хорошим сцеплением.",true,90
+SS-NK-FREE50,Nike Free Run 5.0,nike,running,11990,Белый,/images/products/nike-free-run.png,"Гибкая подошва повторяет естественные движения стопы. Комфортная посадка и минималистичный дизайн на каждый день.",true,45
+SS-NK-REV7,Nike Revolution 7,nike,running,6490,Синий,/images/products/nike-revolution.png,"Базовая беговая пара с мягкой амортизацией и прочным верхом. Отличный выбор для регулярных пробежек в парке.",true,110
+SS-NK-WAZ40,Nike W Air Zoom Pegasus 40,nike,running,15490,Розовый,/images/products/nike-w-air-zoom.png,"Женская версия легендарной Pegasus с амортизацией Zoom Air. Сбалансированная поддержка на длинных дистанциях.",true,60
+SS-AS-CUM26,ASICS Gel-Cumulus 26,asics,running,18990,Белый / Голубой,/images/products/asics-gel-cumulus.png,"Мягкая нейтральная модель с гелем GEL в пятке и пене FF Blast Plus. Комфорт для ежедневного бега.",true,35
+SS-AS-KAY31,ASICS Gel-Kayano 31,asics,running,21990,Чёрный,/images/products/asics-gel-kayano.png,"Флагманская модель поддержки с системой 4D Guidance System. Стабильность и комфорт на длинных дистанциях.",true,25
+SS-AS-NIM26,ASICS Gel-Nimbus 26,asics,running,22490,Бежевый,/images/products/asics-gel-nimbus.png,"Максимальная амортизация для восстановительных пробежек. Дышащий верх и мягкая посадка с первых километров.",true,80
+SS-AS-GT13,ASICS GT-2000 13,asics,running,16990,Синий,/images/products/asics-gt-2000.png,"Надёжная поддержка стопы для тренировок средней интенсивности. Устойчивая пятка и упругая амортизация.",true,55
+SS-AS-NOO15,ASICS Noosa Tri 15,asics,running,17490,Жёлтый,/images/products/asics-noosa.png,"Быстрая триатлонная модель с удобной посадкой без шнуровки. Яркий дизайн и лёгкий вес.",true,100
+SS-NB-574,New Balance 574,new-balance,sneakers,12990,Серый,/images/products/new-balance-574.png,"Классика на каждый день с замшевым верхом и амортизацией ENCAP. Узнаваемый силуэт и универсальный серый цвет.",true,130
+SS-CV-70H,Converse Chuck 70 High,converse,classic,9990,Красный,/images/products/converse-chuck-red.png,"Высокие кеды из плотного канваса с усиленной подошвой. Отсылка к оригинальной модели 1970-х.",true,75
+SS-CV-CTA,Converse Chuck Taylor All Star,converse,classic,7490,Белый,/images/products/converse-chuck-white.png,"Легендарные кеды с резиновым мысом и круглой нашивкой. Базовая пара для любого гардероба.",true,140
+SS-CV-RSM,Converse Run Star Motion,converse,classic,13990,Чёрный,/images/products/converse-run-star.png,"Смелый силуэт с преувеличенной подошвой и пеной CX. Комфорт и современный характер.",true,50
+SS-VN-OS,Vans Old Skool,vans,skate,8990,Чёрный / Белый,/images/products/vans-old-skool.png,"Скейт-классика с боковой волной и усиленным верхом. Надёжное сцепление и узнаваемый стиль.",true,95
+SS-VN-SK8,Vans Sk8-Hi,vans,skate,9990,Чёрный,/images/products/vans-sk8-hi.png,"Высокие скейт-кеды с поддержкой голени. Плотная посадка и фирменная вафельная подошва.",true,65
+SS-VN-SLIP,Vans Classic Slip-On,vans,skate,6990,Синий,/images/products/vans-classic-slip.png,"Удобные кеды без шнуровки для города и поездок. Мягкий канвас и простая посадка.",true,125
+SS-SL-SP6,Salomon Speedcross 6,salomon,trekking,19990,Чёрный / Зелёный,/images/products/salomon-speedcross.png,"Трейловая модель с агрессивным протектором и быстрой шнуровкой. Уверенно держит на грязи и камнях.",true,40
+SS-SL-SR5,Salomon Sense Ride 5,salomon,trekking,17990,Оранжевый,/images/products/salomon-sense-ride.png,"Универсальные трейловые кроссовки для умеренных нагрузок. Баланс амортизации и контроля на неровной поверхности.",true,85
+SS-MZ-WR27,Mizuno Wave Rider 27,mizuno,running,15990,Белый,/images/products/mizuno-wave-rider.png,"Ежедневная беговая модель с волновой технологией Mizuno Wave. Отзывчивая амортизация и плавный перекат.",true,30
+SS-SC-R17,Saucony Ride 17,saucony,running,16490,Белый / Синий,/images/products/saucony-ride.png,"Комфортная нейтральная модель с пеной PWRRUN+. Мягкая посадка для длительных пробежек.",true,105

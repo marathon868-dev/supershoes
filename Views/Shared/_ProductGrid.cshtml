@@ -1,0 +1,37 @@
+@model CatalogViewModel
+@{
+    var resetUrl = Model.Filter.SaleOnly ? Url.Action("Sale", "Home") : Url.Action("Index", "Home");
+}
+<div class="flex flex-wrap items-center justify-between gap-3">
+    <p class="text-[13px] text-muted-ink">
+        Найдено <span class="font-semibold text-ink">@Model.ResultCount</span>
+        @Formatting.Plural(Model.ResultCount, "товар", "товара", "товаров")
+    </p>
+    @if (Model.Filter.HasFilters)
+    {
+        <a href="@resetUrl" class="link-quiet inline-flex items-center gap-1.5">
+            <svg class="icon icon-sm"><use href="#i-x"></use></svg> Сбросить фильтры
+        </a>
+    }
+</div>
+
+@if (!Model.HasAnyProducts)
+{
+    <div class="mt-5 flex flex-col items-center justify-center rounded-xl border border-line bg-surface px-6 py-16 text-center">
+        <span class="grid h-14 w-14 place-items-center rounded-full bg-white text-muted-ink">
+            <svg class="icon icon-lg"><use href="#i-search"></use></svg>
+        </span>
+        <h3 class="mt-4 text-lg font-bold text-ink">Ничего не нашлось</h3>
+        <p class="mt-1 max-w-sm text-sm text-muted-ink">Попробуйте изменить запрос или сбросить выбранные фильтры.</p>
+        <a href="@resetUrl" class="btn btn-secondary btn-sm mt-5">Показать все товары</a>
+    </div>
+}
+else
+{
+    <div id="productGrid" class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 xl:grid-cols-4">
+        @foreach (var product in Model.Products)
+        {
+            @await Html.PartialAsync("_ProductCard", product)
+        }
+    </div>
+}
