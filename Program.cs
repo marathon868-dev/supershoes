@@ -15,9 +15,11 @@ if (!string.IsNullOrWhiteSpace(port))
     builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 }
 
+var connectionString = ResolveConnectionString(builder.Configuration, builder.Environment);
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(
-        ResolveConnectionString(builder.Configuration),
+        connectionString,
         npgsql =>
         {
             npgsql.CommandTimeout(30);
@@ -135,7 +137,7 @@ using (var scope = app.Services.CreateScope())
 
 app.Run();
 
-static string ResolveConnectionString(IConfiguration configuration)
+static string ResolveConnectionString(IConfiguration configuration, IHostEnvironment environment)
 {
     var databaseUrl = Environment.GetEnvironmentVariable("DATABASE_URL");
     if (!string.IsNullOrWhiteSpace(databaseUrl))
@@ -143,10 +145,27 @@ static string ResolveConnectionString(IConfiguration configuration)
         return NormalizeConnectionString(databaseUrl);
     }
 
-    var configured = configuration.GetConnectionString("Default");
+    var configured = Environment.GetEnvironmentVariable("ConnectionStrings__Default");
     if (!string.IsNullOrWhiteSpace(configured))
     {
         return NormalizeConnectionString(configured);
+    }
+
+    // В контейнере Render локальная база из appsettings.json недоступна:
+    // без переменной окружения приложение молча пыталось бы подключиться к 127.0.0.1.
+    if (environment.IsProduction()
+        && Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER") == "true")
+    {
+        throw new InvalidOperationException(
+            "Не задана строка подключения к PostgreSQL. " +
+            "В Render откройте Environment и добавьте ConnectionStrings__Default " +
+            "(Internal Database URL) или DATABASE_URL, затем выполните redeploy.");
+    }
+
+    var fallback = configuration.GetConnectionString("Default");
+    if (!string.IsNullOrWhiteSpace(fallback))
+    {
+        return NormalizeConnectionString(fallback);
     }
 
     throw new InvalidOperationException(

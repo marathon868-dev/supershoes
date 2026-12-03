@@ -108,6 +108,26 @@ dotnet .\publish\SuperShoes.dll
 
 ---
 
+## Если в логах `Failed to connect to 127.0.0.1:5432`
+
+Это значит, что web-сервис не получил строку подключения и использует локальный
+`appsettings.json`. Исправление:
+
+1. Откройте в Render созданную PostgreSQL-базу → **Connect** →
+   скопируйте **Internal Database URL**.
+2. Откройте web-сервис → **Environment** → **Add Environment Variable**:
+   - ключ: `ConnectionStrings__Default`
+   - значение: Internal Database URL;
+   - либо ключ `DATABASE_URL` с тем же значением.
+3. **Save Changes** → дождитесь redeploy (или нажмите **Manual Deploy**).
+4. В логах должно появиться `Now listening on: http://0.0.0.0:...`, а затем
+   `Импорт завершён: 22 товаров...`.
+
+Если база и сервис находятся в разных регионах, Internal URL не сработает —
+создайте базу в том же регионе или используйте **External Database URL**.
+
+---
+
 ## Важные нюансы
 
 - **Free-инстанс засыпает** после простоя. Первый запрос после сна может идти
