@@ -111,6 +111,14 @@ using (var scope = app.Services.CreateScope())
     var seeder = scope.ServiceProvider.GetRequiredService<DataSeeder>();
     const int maxAttempts = 12;
 
+    var dbTarget = new NpgsqlConnectionStringBuilder(connectionString);
+    logger.LogInformation(
+        "PostgreSQL: {Host}:{Port}, база {Database}, пользователь {Username}",
+        dbTarget.Host,
+        dbTarget.Port,
+        dbTarget.Database,
+        dbTarget.Username);
+
     for (var attempt = 1; attempt <= maxAttempts; attempt++)
     {
         try
