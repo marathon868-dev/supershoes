@@ -1,0 +1,2 @@
+# Windows batch files must be checked out with CRLF, иначе cmd может ломать goto/метки.
+*.bat text eol=crlf
